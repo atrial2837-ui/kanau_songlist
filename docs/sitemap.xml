@@ -44,13 +44,13 @@
   </url>
   <url>
     <loc>https://kanau-songlist.pages.dev/song/catch-you-catch-me-%E3%82%B0%E3%83%9F</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E5%A4%9C%E6%92%AB%E3%81%A7%E3%82%8B%E3%83%A1%E3%83%8E%E3%82%A6-ayase</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -67,14 +67,14 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E5%84%AA%E3%81%97%E3%81%84%E5%BD%97%E6%98%9F-yoasobi</loc>
-    <lastmod>2026-11-06</lastmod>
+    <loc>https://kanau-songlist.pages.dev/song/jane-doe-%E7%B1%B3%E6%B4%A5%E7%8E%84%E5%B8%AB-%E5%AE%87%E5%A4%9A%E7%94%B0%E3%83%92%E3%82%AB%E3%83%AB</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://kanau-songlist.pages.dev/song/jane-doe-%E7%B1%B3%E6%B4%A5%E7%8E%84%E5%B8%AB-%E5%AE%87%E5%A4%9A%E7%94%B0%E3%83%92%E3%82%AB%E3%83%AB</loc>
-    <lastmod>2026-08-03</lastmod>
+    <loc>https://kanau-songlist.pages.dev/song/%E5%84%AA%E3%81%97%E3%81%84%E5%BD%97%E6%98%9F-yoasobi</loc>
+    <lastmod>2026-11-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -87,6 +87,12 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E7%9B%B8%E6%80%9D%E7%9B%B8%E6%84%9B-aiko</loc>
     <lastmod>2026-11-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://kanau-songlist.pages.dev/song/%E7%A7%92%E9%87%9D%E3%82%92%E5%99%9B%E3%82%80-%E3%81%9A%E3%81%A3%E3%81%A8%E7%9C%9F%E5%A4%9C%E4%B8%AD%E3%81%A7%E3%81%84%E3%81%84%E3%81%AE%E3%81%AB%E3%80%82</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -105,12 +111,6 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E3%83%97%E3%83%AD%E3%83%9D%E3%83%BC%E3%82%BA-%E3%81%AA%E3%81%A8%E3%82%8A</loc>
     <lastmod>2026-11-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E7%A7%92%E9%87%9D%E3%82%92%E5%99%9B%E3%82%80-%E3%81%9A%E3%81%A3%E3%81%A8%E7%9C%9F%E5%A4%9C%E4%B8%AD%E3%81%A7%E3%81%84%E3%81%84%E3%81%AE%E3%81%AB%E3%80%82</loc>
-    <lastmod>2026-09-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -139,6 +139,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://kanau-songlist.pages.dev/song/%E9%8F%A1%E9%9D%A2%E3%81%AE%E6%B3%A2-yurika</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://kanau-songlist.pages.dev/song/%E4%B8%8D%E5%8F%AF%E6%80%9D%E8%AD%B0%E3%81%AE%E3%82%AB%E3%83%AB%E3%83%86-%E6%A1%9C%E5%B3%B6%E9%BA%BB%E8%A1%A3-%E7%80%AC%E6%88%B8%E9%BA%BB%E6%B2%99%E7%BE%8E-%E5%8F%A4%E8%B3%80%E6%9C%8B%E7%B5%B5-%E6%9D%B1%E5%B1%B1%E5%A5%88%E5%A4%AE-%E5%8F%8C%E8%91%89%E7%90%86%E5%A4%AE-%E7%A8%AE%E5%B4%8E%E6%95%A6%E7%BE%8E-%E8%B1%8A%E6%B5%9C%E3%81%AE%E3%81%A9%E3%81%8B-%E5%86%85%E7%94%B0%E7%9C%9F%E7%A4%BC-%E6%A2%93%E5%B7%9D%E3%81%8B%E3%81%88%E3%81%A7-%E4%B9%85%E4%BF%9D%E3%83%A6</loc>
     <lastmod>2026-11-20</lastmod>
     <changefreq>monthly</changefreq>
@@ -151,8 +157,8 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E9%8F%A1%E9%9D%A2%E3%81%AE%E6%B3%A2-yurika</loc>
-    <lastmod>2026-11-15</lastmod>
+    <loc>https://kanau-songlist.pages.dev/song/%E3%83%A1%E3%83%AB%E3%83%88-cpk-remix-ryo-supercell</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -181,8 +187,8 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E3%83%A1%E3%83%AB%E3%83%88-cpk-remix-ryo-supercell</loc>
-    <lastmod>2026-11-27</lastmod>
+    <loc>https://kanau-songlist.pages.dev/song/%E3%83%AF%E3%83%BC%E3%83%AB%E3%83%89%E3%82%A4%E3%82%BA%E3%83%9E%E3%82%A4%E3%83%B3-cpk-remix-ryo-supercell</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -199,8 +205,8 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E3%83%AF%E3%83%BC%E3%83%AB%E3%83%89%E3%82%A4%E3%82%BA%E3%83%9E%E3%82%A4%E3%83%B3-cpk-remix-ryo-supercell</loc>
-    <lastmod>2026-10-20</lastmod>
+    <loc>https://kanau-songlist.pages.dev/song/%E7%A5%9D%E7%A6%8F-yoasobi</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -225,12 +231,6 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E6%AD%A3%E3%81%97%E3%81%8F%E3%81%AA%E3%82%8C%E3%81%AA%E3%81%84-%E3%81%9A%E3%81%A3%E3%81%A8%E7%9C%9F%E5%A4%9C%E4%B8%AD%E3%81%A7%E3%81%84%E3%81%84%E3%81%AE%E3%81%AB%E3%80%82</loc>
     <lastmod>2026-10-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E7%A5%9D%E7%A6%8F-yoasobi</loc>
-    <lastmod>2026-10-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -427,6 +427,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://kanau-songlist.pages.dev/song/%E3%82%AB%E3%83%8E%E3%83%B3-%E6%9F%8A%E3%83%9E%E3%82%B0%E3%83%8D%E3%82%BF%E3%82%A4%E3%83%88</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://kanau-songlist.pages.dev/song/%E9%87%91%E9%AD%9A%E8%8A%B1%E7%81%AB-%E5%A4%A7%E5%A1%9A%E6%84%9B</loc>
     <lastmod>2026-08-03</lastmod>
     <changefreq>monthly</changefreq>
@@ -463,6 +469,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://kanau-songlist.pages.dev/song/%E3%82%AF%E3%83%AC%E3%82%A4%E3%82%B8%E3%83%BC%E3%82%AF%E3%83%AC%E3%82%A4%E3%82%B8%E3%83%BC-%E4%B8%80%E3%83%8E%E7%80%AC%E5%BF%97%E5%B8%8C-%E8%97%8D%E5%8E%9F%E3%81%93%E3%81%A8%E3%81%BF-%E5%AE%AE%E6%9C%AC%E3%83%95%E3%83%AC%E3%83%87%E3%83%AA%E3%82%AB-%E9%AB%98%E9%87%8E%E9%BA%BB%E7%BE%8E</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://kanau-songlist.pages.dev/song/%E6%AE%8B%E6%A9%9F-%E3%81%9A%E3%81%A3%E3%81%A8%E7%9C%9F%E5%A4%9C%E4%B8%AD%E3%81%A7%E3%81%84%E3%81%84%E3%81%AE%E3%81%AB%E3%80%82</loc>
     <lastmod>2026-06-18</lastmod>
     <changefreq>monthly</changefreq>
@@ -481,8 +493,8 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E3%82%AB%E3%83%8E%E3%83%B3-%E6%9F%8A%E3%83%9E%E3%82%B0%E3%83%8D%E3%82%BF%E3%82%A4%E3%83%88</loc>
-    <lastmod>2026-11-22</lastmod>
+    <loc>https://kanau-songlist.pages.dev/song/%E6%98%9F%E9%99%8D%E3%82%8B%E6%B5%B7-aqu3ra-%E6%9C%88%E8%A6%8B%E3%83%A4%E3%83%81%E3%83%A8-%E6%97%A9%E8%A6%8B%E6%B2%99%E7%B9%94</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -541,12 +553,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E3%82%AF%E3%83%AC%E3%82%A4%E3%82%B8%E3%83%BC%E3%82%AF%E3%83%AC%E3%82%A4%E3%82%B8%E3%83%BC-%E4%B8%80%E3%83%8E%E7%80%AC%E5%BF%97%E5%B8%8C-%E8%97%8D%E5%8E%9F%E3%81%93%E3%81%A8%E3%81%BF-%E5%AE%AE%E6%9C%AC%E3%83%95%E3%83%AC%E3%83%87%E3%83%AA%E3%82%AB-%E9%AB%98%E9%87%8E%E9%BA%BB%E7%BE%8E</loc>
-    <lastmod>2026-09-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://kanau-songlist.pages.dev/song/%E3%83%92%E3%83%83%E3%83%81%E3%82%B3%E3%83%83%E3%82%AF-%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB</loc>
     <lastmod>2026-11-22</lastmod>
     <changefreq>monthly</changefreq>
@@ -565,8 +571,8 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E6%98%9F%E9%99%8D%E3%82%8B%E6%B5%B7-aqu3ra-%E6%9C%88%E8%A6%8B%E3%83%A4%E3%83%81%E3%83%A8-%E6%97%A9%E8%A6%8B%E6%B2%99%E7%B9%94</loc>
-    <lastmod>2026-09-01</lastmod>
+    <loc>https://kanau-songlist.pages.dev/song/%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%AA%E3%83%B3%E3%82%B0-best-friend-remix-deco-27</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -583,8 +589,20 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://kanau-songlist.pages.dev/song/%E5%8B%87%E8%80%85-yoasobi</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://kanau-songlist.pages.dev/song/%E3%83%81%E3%83%A3%E3%82%A4%E3%83%8A%E3%82%A2%E3%83%89%E3%83%90%E3%82%A4%E3%82%B9-%E7%9B%B8%E5%AF%BE%E6%80%A7%E7%90%86%E8%AB%96</loc>
     <lastmod>2026-11-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://kanau-songlist.pages.dev/song/%E5%A4%9C%E3%81%AB%E9%A7%86%E3%81%91%E3%82%8B-yoasobi</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -643,12 +661,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E3%83%A2%E3%83%8B%E3%82%BF%E3%83%AA%E3%83%B3%E3%82%B0-best-friend-remix-deco-27</loc>
-    <lastmod>2026-11-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://kanau-songlist.pages.dev/song/%E6%82%AA%E9%AD%94%E3%81%AE%E5%AD%90-%E3%83%92%E3%82%B0%E3%83%81%E3%82%A2%E3%82%A4</loc>
     <lastmod>2026-09-01</lastmod>
     <changefreq>monthly</changefreq>
@@ -661,18 +673,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E5%8B%87%E8%80%85-yoasobi</loc>
-    <lastmod>2026-10-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E5%A4%9C%E3%81%AB%E9%A7%86%E3%81%91%E3%82%8B-yoasobi</loc>
-    <lastmod>2026-11-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://kanau-songlist.pages.dev/song/%E3%82%A2%E3%82%AF%E3%82%A2%E3%83%86%E3%83%A9%E3%83%AA%E3%82%A6%E3%83%A0-%E3%82%84%E3%81%AA%E3%81%8E%E3%81%AA%E3%81%8E</loc>
     <lastmod>2026-09-01</lastmod>
     <changefreq>monthly</changefreq>
@@ -681,6 +681,12 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3-%E6%A4%8E%E5%90%8D%E6%9E%97%E6%AA%8E</loc>
     <lastmod>2026-09-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://kanau-songlist.pages.dev/song/forward-r-sound-design</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -853,12 +859,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://kanau-songlist.pages.dev/song/forward-r-sound-design</loc>
-    <lastmod>2026-11-22</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://kanau-songlist.pages.dev/song/%E5%AF%BE%E8%B1%A1a-annina</loc>
     <lastmod>2026-09-01</lastmod>
     <changefreq>monthly</changefreq>
@@ -891,6 +891,12 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E5%A6%84%E6%83%B3%E3%82%A2%E3%82%B9%E3%83%91%E3%83%AB%E3%83%86%E3%83%BC%E3%83%A0-picco</loc>
     <lastmod>2026-07-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://kanau-songlist.pages.dev/song/flos-r-sound-design</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -961,6 +967,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://kanau-songlist.pages.dev/song/%E5%9B%9E%E3%82%8B%E7%A9%BA%E3%81%86%E3%81%95%E3%81%8E-orangestar</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://kanau-songlist.pages.dev/song/%E3%83%8F%E3%83%8A%E3%83%9F%E3%82%BA%E3%82%AD-%E4%B8%80%E9%9D%92%E7%AA%88</loc>
     <lastmod>2026-04-19</lastmod>
     <changefreq>monthly</changefreq>
@@ -987,12 +999,6 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E6%B0%B4%E4%B8%AD%E3%82%AD%E3%83%A3%E3%83%B3%E3%83%87%E3%82%A3-%E9%A6%AC%E5%A0%B4%E3%81%93%E3%81%AE%E3%81%BF-cv-%E9%AB%98%E6%A9%8B%E6%9C%AA%E5%A5%88%E7%BE%8E</loc>
     <lastmod>2026-11-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://kanau-songlist.pages.dev/song/flos-r-sound-design</loc>
-    <lastmod>2026-11-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1071,12 +1077,6 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/kawaii-kaiwai-piki</loc>
     <lastmod>2026-08-23</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E5%9B%9E%E3%82%8B%E7%A9%BA%E3%81%86%E3%81%95%E3%81%8E-orangestar</loc>
-    <lastmod>2026-10-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1185,6 +1185,12 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E2%99%AAhibiki-au-uta%E2%99%AA-%E3%82%AD%E3%83%A5%E3%82%A2%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB-%E6%9D%BE%E5%B2%A1%E7%BE%8E%E9%87%8C-%E3%82%AD%E3%83%A5%E3%82%A2%E3%82%A6%E3%82%A4%E3%83%B3%E3%82%AF-%E9%AB%98%E6%A9%8B%E3%83%9F%E3%83%8A%E3%83%9F-%E3%82%AD%E3%83%A5%E3%82%A2%E3%82%AD%E3%83%A5%E3%83%B3%E3%82%AD%E3%83%A5%E3%83%B3-%E9%AB%98%E6%A3%AE%E5%A5%88%E6%B4%A5%E7%BE%8E-%E3%82%AD</loc>
     <lastmod>2026-09-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://kanau-songlist.pages.dev/song/%E3%82%A2%E3%82%A4%E3%83%87%E3%82%A3%E3%82%B9%E3%83%9E%E3%82%A4%E3%83%AB-%E3%81%A8%E3%81%82</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1381,12 +1387,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E3%82%A2%E3%82%A4%E3%83%87%E3%82%A3%E3%82%B9%E3%83%9E%E3%82%A4%E3%83%AB-%E3%81%A8%E3%81%82</loc>
-    <lastmod>2026-09-16</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://kanau-songlist.pages.dev/song/%E5%90%9B%E3%82%92%E5%BE%85%E3%81%A4-aimer</loc>
     <lastmod>2026-11-08</lastmod>
     <changefreq>monthly</changefreq>
@@ -1401,6 +1401,12 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E3%83%AB%E3%83%9E-%E3%81%8B%E3%81%84%E3%82%8A%E3%81%8D%E3%83%99%E3%82%A2</loc>
     <lastmod>2026-11-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://kanau-songlist.pages.dev/song/%E3%83%A1%E3%83%AA%E3%83%A5%E3%83%BC-n-buna</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1551,12 +1557,6 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E5%8F%B3%E8%82%A9%E3%81%AE%E8%9D%B6-%E3%81%AE%E3%82%8Ap</loc>
     <lastmod>2026-11-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E3%83%A1%E3%83%AA%E3%83%A5%E3%83%BC-n-buna</loc>
-    <lastmod>2026-11-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -2065,6 +2065,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://kanau-songlist.pages.dev/song/hide-and-seek-%E5%A4%A2%E5%B7%9D%E3%81%8B%E3%81%AA%E3%81%86</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://kanau-songlist.pages.dev/song/%E3%82%AF%E3%83%AA%E3%82%B9%E3%83%9E%E3%82%B9%E3%82%BD%E3%83%B3%E3%82%B0-back-number</loc>
     <lastmod>2025-10-22</lastmod>
     <changefreq>monthly</changefreq>
@@ -2299,6 +2305,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://kanau-songlist.pages.dev/song/%E3%83%80%E3%83%BC%E3%83%AA%E3%83%B3%E3%83%80%E3%83%B3%E3%82%B9-%E3%81%8B%E3%81%84%E3%82%8A%E3%81%8D%E3%83%99%E3%82%A2</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://kanau-songlist.pages.dev/song/paradisus-paradoxum-myth-roid</loc>
     <lastmod>2026-02-24</lastmod>
     <changefreq>monthly</changefreq>
@@ -2511,12 +2523,6 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E5%A5%BD%E3%81%8D%E3%81%99%E3%81%8E%E3%81%A6%E6%BB%85-m-lk</loc>
     <lastmod>2026-08-24</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://kanau-songlist.pages.dev/song/hide-and-seek-%E5%A4%A2%E5%B7%9D%E3%81%8B%E3%81%AA%E3%81%86</loc>
-    <lastmod>2026-10-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -2799,12 +2805,6 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/my-dearest-supercell</loc>
     <lastmod>2026-02-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E3%83%80%E3%83%BC%E3%83%AA%E3%83%B3%E3%83%80%E3%83%B3%E3%82%B9-%E3%81%8B%E3%81%84%E3%82%8A%E3%81%8D%E3%83%99%E3%82%A2</loc>
-    <lastmod>2026-02-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -4797,6 +4797,12 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E5%A4%A9%E6%A8%82-%E3%82%86%E3%81%86%E3%82%86</loc>
     <lastmod>2022-09-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://kanau-songlist.pages.dev/?v=QCdy3cY3OGk</loc>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
