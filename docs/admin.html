@@ -148,10 +148,6 @@
             <div><kbd>N</kbd><kbd>P</kbd> 次/前のチャットの山へ　<kbd>J</kbd> 次の手がかりへ</div>
             <div><kbd>Backspace</kbd> 対象の打刻を消す　<kbd>K</kbd> 再生/停止</div>
           </div>
-          <label class="marker-toggle">
-            <input id="marker-auto-jump" type="checkbox" checked>
-            打刻したら次の手がかりへ自動で移動する
-          </label>
           <div class="admin-actions">
             <label class="marker-file-label">
               チャットの山を読み込む
@@ -165,6 +161,13 @@
 
         <div class="marker-list-col">
           <div class="marker-meta" id="marker-meta"></div>
+          <label class="admin-field-full">固定コメントを貼り付け
+            <textarea id="marker-import-comments" rows="5" placeholder="例: 12:34 曲名 / アーティスト 16:20"></textarea>
+          </label>
+          <div class="admin-actions">
+            <button class="btn ghost" id="marker-import-comments-btn" type="button">曲名を照合して打刻に反映</button>
+            <span class="admin-note" id="marker-import-comments-status"></span>
+          </div>
           <div id="marker-rows-wrap"></div>
           <p class="admin-note" id="marker-issues"></p>
           <div class="admin-actions">
