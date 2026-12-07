@@ -1830,6 +1830,8 @@ function initTimestampMarker() {
       _mkRenderRows();
       return;
     }
+    // 時刻入力をクリックしたときは行選択による再描画を避け、入力フォーカスを保つ。
+    if (event.target.closest('[data-mk-field]')) return;
     const row = event.target.closest('[data-mk-row]');
     if (row) _mkSetTarget(Number(row.dataset.mkRow));
   });
