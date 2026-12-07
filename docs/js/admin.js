@@ -1363,21 +1363,27 @@ function initTimestampMarker() {
     const text = $('#marker-import-comments')?.value || '';
     let matched = 0;
     let parsedCount = 0;
+    const outcomes = [];
     for (const line of text.split(/\r?\n/)) {
       const parsed = _parseTsCommentLine(line);
       if (!parsed) continue;
       parsedCount++;
       const index = _matchSongIdx(parsed.title, parsed.artist, _mkSongs);
-      if (index < 0) continue;
+      if (index < 0) {
+        outcomes.push(`<li class="marker-import-unmatched">照合なし: ${escapeHtml(parsed.title)}（${escapeHtml(parsed.start)}${parsed.end ? ` → ${escapeHtml(parsed.end)}` : ''}）</li>`);
+        continue;
+      }
       const start = parseTimeInput(parsed.start);
       const end = parsed.end ? parseTimeInput(parsed.end) : null;
       _mkMarks = setMark(_mkMarks, index, 'start', start);
       if (end != null) _mkMarks = setMark(_mkMarks, index, 'end', end);
       matched++;
+      const song = _mkSongs[index];
+      outcomes.push(`<li class="marker-import-matched"><strong>${escapeHtml(song.title)}</strong> — 開始 ${formatSeconds(start)} / 終了 ${end == null ? '未指定（既存値を保持）' : formatSeconds(end)}</li>`);
     }
     _mkRenderRows();
     const status = $('#marker-import-comments-status');
-    if (status) status.textContent = `${parsedCount}行を解析し、${matched}曲に反映しました（終了時刻はコメントにある場合のみ更新）。`;
+    if (status) status.innerHTML = `<p>${parsedCount}行を解析し、${matched}曲に反映しました。下の開始・終了欄にも反映値を表示しています。</p>${outcomes.length ? `<ul>${outcomes.join('')}</ul>` : ''}`;
   });
 
   $('#marker-rows-wrap')?.addEventListener('click', (event) => {

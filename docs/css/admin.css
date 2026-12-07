@@ -444,6 +444,30 @@
   border-color: var(--danger, #d9534f) !important;
 }
 
+.marker-import-results {
+  flex-basis: 100%;
+  max-height: 220px;
+  overflow: auto;
+  font-size: 12px;
+}
+
+.marker-import-results p {
+  margin: 4px 0;
+}
+
+.marker-import-results ul {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+}
+
+.marker-import-results li + li {
+  margin-top: 3px;
+}
+
+.marker-import-unmatched {
+  color: var(--danger, #d9534f);
+}
+
 .marker-ops {
   width: 1px;
   white-space: nowrap;
