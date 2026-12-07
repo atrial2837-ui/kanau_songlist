@@ -1,11 +1,12 @@
 // タイムスタンプコメント解析の純粋関数群
 // 配信コメントからタイムスタンプ・曲名・アーティストを抽出し、セトリと突き合わせる
 
-export const TS_TOKEN_RE = /\b\d{1,2}:\d{2}(?::\d{2})?\b/g;
+export const TS_TOKEN_RE = /\b\d+:\d{2}(?::\d{2})?\b/g;
 
 // タイムスタンプ文字列（MM:SS or H:MM:SS）を秒数に変換
 export function _parseTs(str) {
-  const m = String(str || '').match(/(\d+):(\d{2}):(\d{2})|(\d+):(\d{2})/);
+  const normalized = String(str || '').normalize('NFKC');
+  const m = normalized.match(/(\d+):(\d{2}):(\d{2})|(\d+):(\d{2})/);
   if (!m) return null;
   if (m[1] !== undefined) return parseInt(m[1]) * 3600 + parseInt(m[2]) * 60 + parseInt(m[3]);
   return parseInt(m[4]) * 60 + parseInt(m[5]);
@@ -16,7 +17,7 @@ export function _parseTs(str) {
 // "MM:SS 曲名 / アーティスト MM:SS", "1. 曲名 - アーティスト 12:34",
 // "[12:34] 曲名／アーティスト", "曲名 by アーティスト 12:34" など。
 export function _parseTsCommentLine(line) {
-  const source = String(line || '').trim();
+  const source = String(line || '').normalize('NFKC').trim();
   if (!source) return null;
 
   const timestamps = source.match(TS_TOKEN_RE) || [];
@@ -40,6 +41,8 @@ export function _cleanTsCommentBody(line) {
   return String(line || '')
     .replace(TS_TOKEN_RE, ' ')
     .replace(/https?:\/\/\S+/gi, ' ')
+    // Markdown / chat exports may escape line breaks with a trailing backslash.
+    .replace(/\\+\s*$/g, '')
     .replace(/^\s*(?:\d+[\).．、:]|[#＃]\d+|[・\-*＊•▶▷♪♫🎵🎶]+)\s*/u, '')
     .replace(/^[\s　\[\]【】()（）<>＜＞「」『』"'`]+|[\s　\[\]【】()（）<>＜＞「」『』"'`]+$/g, '')
     .replace(/\s*(?:[-–—~〜→⇒>|｜]{2,}|[|｜])\s*$/g, '')
@@ -81,6 +84,7 @@ export function _normForMatch(s) {
   return (s || '').toLowerCase()
     .replace(/[\s　]/g, '')
     .replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+    .replace(/[⧸／]/g, '/')
     .replace(/[・｡。、，,．.！!？?「」『』【】（）()]/g, '');
 }
 
