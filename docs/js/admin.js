@@ -45,6 +45,7 @@ import {
   summarizeIssues,
   toggleIgnored,
 } from './admin/issue-review.js';
+import { _matchSongIdx, _parseTsCommentLine } from './player/timestamps/parser.js';
 
 initTheme();
 
@@ -1544,7 +1545,6 @@ function _mkMark(field) {
   const marked = _mkTime();
   _mkMarks = setMark(_mkMarks, _mkTarget, 'start', marked);
   _mkRenderRows();
-  if ($('#marker-auto-jump')?.checked) _mkJump(marked);
 }
 
 /**
@@ -1786,6 +1786,28 @@ function initTimestampMarker() {
     input.classList.remove('is-invalid');
     _mkMarks = setMark(_mkMarks, Number(input.dataset.mkIndex), input.dataset.mkField, seconds);
     _mkRenderRows();
+  });
+
+  // 固定コメントをセトリと照合し、開始・終了時刻を打刻表へ反映する。
+  $('#marker-import-comments-btn')?.addEventListener('click', () => {
+    const text = $('#marker-import-comments')?.value || '';
+    let matched = 0;
+    let parsedCount = 0;
+    for (const line of text.split(/\r?\n/)) {
+      const parsed = _parseTsCommentLine(line);
+      if (!parsed) continue;
+      parsedCount++;
+      const index = _matchSongIdx(parsed.title, parsed.artist, _mkSongs);
+      if (index < 0) continue;
+      const start = parseTimeInput(parsed.start);
+      const end = parsed.end ? parseTimeInput(parsed.end) : null;
+      _mkMarks = setMark(_mkMarks, index, 'start', start);
+      if (end != null) _mkMarks = setMark(_mkMarks, index, 'end', end);
+      matched++;
+    }
+    _mkRenderRows();
+    const status = $('#marker-import-comments-status');
+    if (status) status.textContent = `${parsedCount}行を解析し、${matched}曲に反映しました（終了時刻はコメントにある場合のみ更新）。`;
   });
 
   $('#marker-rows-wrap')?.addEventListener('click', (event) => {
