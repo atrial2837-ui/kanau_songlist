@@ -68,6 +68,7 @@ export function renderSongs() {
         <div class="search-input-wrap">
           <span class="songs-search-icon" aria-hidden="true">${icon('search')}</span>
           <input id="songs-search" class="text-input songs-search-input" type="search" placeholder="曲名・アーティスト・雰囲気で検索" value="${escapeHtml(state.songsQuery)}">
+          <button id="songs-search-clear" class="songs-search-clear" type="button" aria-label="検索をクリア" title="検索をクリア"${state.songsQuery ? '' : ' hidden'}>×</button>
           <div id="search-history-dropdown" class="search-history-dropdown" hidden></div>
         </div>
         <button class="songs-fav-toggle ${state.favoritesFilter ? 'is-active' : ''}" type="button" data-filter="favorites" aria-pressed="${state.favoritesFilter ? 'true' : 'false'}" aria-label="お気に入りだけ表示" data-tooltip="お気に入りだけ表示">${icon('heart')}</button>
@@ -135,6 +136,7 @@ export function renderSongs() {
   `;
 
   searchInputEl = $('#songs-search');
+  const searchClearEl = $('#songs-search-clear');
   sortSelectEl = $('#songs-sort');
   genreSelectEl = $('#songs-genre');
   filterButtonsEl = $('#songs-filters');
@@ -165,7 +167,20 @@ export function renderSongs() {
     refresh();
   }, 120);
   searchInputEl.addEventListener('input', () => {
+    syncSearchClearButton();
     debounced();
+  });
+  searchClearEl?.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    searchInputEl.value = '';
+    state.songsQuery = '';
+    state.songsLimit = 100;
+    hideSearchHistory();
+    writeUrlState({ tab: 'songs', q: '' }, { replace: true });
+    refreshSuggestChips();
+    refresh();
+    searchInputEl.focus();
   });
   searchInputEl.addEventListener('focus', () => {
     showSearchHistory();
@@ -471,7 +486,13 @@ function refreshSuggestChips() {
   }
 }
 
+function syncSearchClearButton() {
+  const clearButton = document.getElementById('songs-search-clear');
+  if (clearButton) clearButton.hidden = !searchInputEl?.value;
+}
+
 function refresh() {
+  syncSearchClearButton();
   const { songs } = state.data;
   const genreFiltered = applyGenreFilter(songs, state.songsGenre, genreLabel);
   const modeFiltered = applySingerMode(genreFiltered, {
