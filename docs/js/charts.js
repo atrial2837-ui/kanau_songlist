@@ -100,11 +100,47 @@ function deepMerge(a, b) {
   return out;
 }
 
+/** 画面に近づくのを待っているグラフ。id → 監視を止める関数 */
+const pendingCharts = new Map();
+
+function cancelPending(id) {
+  pendingCharts.get(id)?.();
+  pendingCharts.delete(id);
+}
+
+/**
+ * canvas が画面に近づいたら一度だけ run を呼ぶ。
+ *
+ * ダッシュボードには6つのグラフがあり、起動時にまとめて作ると Chart.js の実行と
+ * 描画でメインスレッドが塞がる(TBT)。モバイルでは全部折りたたみの中で見えてもいない。
+ * 折りたたみ中(display:none)は交差しないので、開いたときに初めて作られる。
+ */
+function whenNearViewport(id, run) {
+  cancelPending(id);
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  if (typeof IntersectionObserver === 'undefined') { run(); return; }
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    cancelPending(id);
+    run();
+  }, { rootMargin: '300px 0px' });
+  observer.observe(canvas.parentElement || canvas);
+  pendingCharts.set(id, () => observer.disconnect());
+}
+
 export function createChart(id, type, data, options = {}, plugins = []) {
+  whenNearViewport(id, () => drawChart(id, type, data, options, plugins));
+  return null;
+}
+
+function drawChart(id, type, data, options, plugins) {
+  const target = document.getElementById(id);
   ensureChartJs()
     .then((ChartCtor) => {
       const canvas = document.getElementById(id);
-      if (!canvas) return null;
+      // 読み込みを待つ間に描き直されていたら、新しい canvas 側の呼び出しに任せる
+      if (!canvas || canvas !== target) return null;
       const ctx = canvas.getContext('2d');
       if (charts.has(id)) {
         charts.get(id).destroy();
@@ -120,10 +156,10 @@ export function createChart(id, type, data, options = {}, plugins = []) {
       const canvas = document.getElementById(id);
       if (canvas) canvas.replaceWith(document.createTextNode('グラフを読み込めませんでした'));
     });
-  return null;
 }
 
 export function destroyAllCharts() {
+  for (const id of [...pendingCharts.keys()]) cancelPending(id);
   for (const c of charts.values()) c.destroy();
   charts.clear();
 }
@@ -225,6 +261,7 @@ export function createBarChart(ctx, labels, data, label) {
  * @param {string} id - canvas 要素の ID
  */
 export function destroyChart(id) {
+  cancelPending(id);
   if (charts.has(id)) {
     charts.get(id).destroy();
     charts.delete(id);
