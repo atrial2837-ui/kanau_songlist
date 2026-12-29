@@ -33,16 +33,27 @@ test('旧URL(?tab=analytics)はダッシュボードに読み替えられる', a
 
 test('全曲リスト内のボタンで配信者モードを往復できる', async ({ page }) => {
   await page.locator('#tab-songs').click();
-  const toggle = page.locator('[data-audience-toggle]');
+  // ヘッダーにも同じ役割のボタンがあるため、一覧側を名指しする
+  const toggle = page.locator('#panel-songs .songs-mode-toggle');
   await expect(toggle).toBeVisible();
 
   await toggle.click();
   await expect(page.locator('#panel-songs h2')).toContainText('選曲ボード');
   await expect(page.locator('body')).toHaveAttribute('data-audience', 'singer');
 
-  await page.locator('[data-audience-toggle]').click();
+  await toggle.click();
   await expect(page.locator('#panel-songs h2')).toContainText('全曲リスト');
   await expect(page.locator('body')).toHaveAttribute('data-audience', 'listener');
+});
+
+test('ヘッダーのボタンでも1回押すごとに配信者モードが切り替わる', async ({ page }) => {
+  const toggle = page.locator('#audience-toggle');
+  await toggle.click();
+  await expect(page.locator('body')).toHaveAttribute('data-audience', 'singer');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.click();
+  await expect(page.locator('body')).toHaveAttribute('data-audience', 'listener');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('テーマ切替後もダッシュボードが描画される', async ({ page }) => {

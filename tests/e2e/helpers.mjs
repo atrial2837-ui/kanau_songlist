@@ -3,7 +3,8 @@ import { readFileSync } from 'fs';
 export const FAKE_YT_SOURCE = readFileSync(
   new URL('./fixtures/fake-youtube-api.js', import.meta.url),
   'utf8',
-);
+// Windows のチェックアウトは CRLF になり、下の置換(\n 前提)が空振りするため揃える
+).replace(/\r\n/g, '\n');
 
 /**
  * YouTube IFrame API をフェイクに差し替え、外部 YouTube ドメインを遮断する。

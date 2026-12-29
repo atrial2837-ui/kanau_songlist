@@ -313,10 +313,21 @@ function _svMoveToMusicBar() {
   window.addEventListener('resize', _syncMiniPos);
   _miniStartProgress();
 
-  _musicBridge?.adoptExternalPlayer?.(musicTrack, _miniPlayer, {
-    restore: _svRestoreFromMusicBar,
-    close: _svDiscardMusicBar,
-  });
+  const player = _miniPlayer;
+  const adopt = (bridge) => {
+    // 読み込みを待つ間に閉じる・復帰する・別の動画へ移った場合は渡さない
+    if (_miniPlayer !== player || !viewer.classList.contains('sv-music-minified')) return;
+    // 音楽バーを読み込めなかったら、操作できないまま再生が残らないようビューワーへ戻す
+    if (!bridge?.adoptExternalPlayer) { _svRestoreFromMusicBar(); return; }
+    bridge.adoptExternalPlayer(musicTrack, player, {
+      restore: _svRestoreFromMusicBar,
+      close: _svDiscardMusicBar,
+    });
+    _syncMiniPos();
+  };
+  // music-player の読み込み前だと、ビューワーは閉じたのにバーが出ない状態になるため待つ
+  if (_musicBridge && $('#music-bar')) adopt(_musicBridge);
+  else _ensureMusicBridge().then(adopt);
   _syncMiniPos();
   requestAnimationFrame(_syncMiniPos);
   setTimeout(_syncMiniPos, 120);

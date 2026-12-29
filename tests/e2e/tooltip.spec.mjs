@@ -31,7 +31,7 @@ test('ヘッダーと一覧のポップアップは画面内に収まり二重�
 
   await page.goto('/?tab=songs');
   await page.waitForSelector('#loading', { state: 'hidden' });
-  await page.locator('[data-audience-toggle]').hover({ force: true });
+  await page.locator('#panel-songs .songs-mode-toggle').hover({ force: true });
   box = await tipBox(page);
   expect(inViewport(box, vw, vh)).toBe(true);
 

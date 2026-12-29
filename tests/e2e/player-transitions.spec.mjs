@@ -191,6 +191,28 @@ test('API準備前にfullscreenから音楽バーへ移すとfullscreen状態が
   expect(s.created).toBe(1);
 });
 
+test('再生開始後でもmusic-player未ロードなら待ってから音楽バーへ引き継ぐ', async ({ page }) => {
+  await setupFakeYouTube(page);
+  let releaseChunk;
+  const gate = new Promise((r) => { releaseChunk = r; });
+  await page.route('**/chunk-*.js', async (route) => {
+    const resp = await route.fetch();
+    const body = await resp.text();
+    if (body.includes('has-music-bar')) await gate;
+    await route.fulfill({ response: resp, body });
+  });
+  await openApp(page);
+  await openViewer(page, await getStream(page));
+  await waitForPlayerCount(page, 1);
+  await page.click('#sv-music-btn');
+
+  releaseChunk();
+  await expect(page.locator('#music-bar')).toBeVisible();
+  const s = await fakeSummary(page);
+  expect(s.created).toBe(1); // 作り直さず同じプレイヤーを渡す
+  expect(s.destroyed).toBe(0);
+});
+
 test('music-playerチャンク未ロード中に音楽バーへ移しても再生要求が失われない', async ({ page }) => {
   // YT は ready 未発火(プレイヤー未生成)。music-player チャンクをゲートで止め、
   // bridge 未登録の窓を壁時計に依存せず決定論的に作る(has-music-bar で識別)。
