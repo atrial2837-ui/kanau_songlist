@@ -667,6 +667,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://kanau-songlist.pages.dev/song/%E3%81%84%E3%81%A4%E3%81%8B%E6%81%8B%E3%82%92%E3%81%97%E3%81%9F-%E5%A4%A2%E5%B7%9D%E3%81%8B%E3%81%AA%E3%81%86</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://kanau-songlist.pages.dev/song/%E3%83%88%E3%82%A6%E3%82%AD%E3%83%A7%E3%82%A6%E3%83%BB%E3%82%B7%E3%83%A3%E3%83%B3%E3%83%87%E3%82%A3%E3%83%BB%E3%83%A9%E3%83%B3%E3%83%87%E3%83%B4-maisondes</loc>
     <lastmod>2026-08-25</lastmod>
     <changefreq>monthly</changefreq>
@@ -739,6 +745,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://kanau-songlist.pages.dev/song/fluorite-%E6%9C%89%E6%9D%91%E9%BA%BB%E5%A4%AE-%E4%B8%83%E7%80%AC%E3%81%A4%E3%82%80%E3%81%8E</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://kanau-songlist.pages.dev/song/%E6%99%B4%E3%82%8B-%E3%83%A8%E3%83%AB%E3%82%B7%E3%82%AB</loc>
     <lastmod>2026-09-09</lastmod>
     <changefreq>monthly</changefreq>
@@ -759,12 +771,6 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E8%9D%B6%E3%80%85%E7%B5%90%E3%81%B3-aimer</loc>
     <lastmod>2026-11-08</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E3%81%84%E3%81%A4%E3%81%8B%E6%81%8B%E3%82%92%E3%81%97%E3%81%9F-%E5%A4%A2%E5%B7%9D%E3%81%8B%E3%81%AA%E3%81%86</loc>
-    <lastmod>2026-08-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -885,12 +891,6 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E5%AF%BE%E8%B1%A1a-annina</loc>
     <lastmod>2026-09-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://kanau-songlist.pages.dev/song/fluorite-%E6%9C%89%E6%9D%91%E9%BA%BB%E5%A4%AE-%E4%B8%83%E7%80%AC%E3%81%A4%E3%82%80%E3%81%8E</loc>
-    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1029,6 +1029,12 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E5%9C%B0%E7%8D%84%E5%85%88%E7%94%9F-%E7%9B%B8%E5%AF%BE%E6%80%A7%E7%90%86%E8%AB%96</loc>
     <lastmod>2026-11-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://kanau-songlist.pages.dev/song/sweets-parade-%E9%AB%8F%E3%80%85%E5%AE%AE%E3%82%AB%E3%83%AB%E3%82%BF-cv-%E8%8A%B1%E6%BE%A4%E9%A6%99%E8%8F%9C</loc>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1195,12 +1201,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://kanau-songlist.pages.dev/song/sweets-parade-%E9%AB%8F%E3%80%85%E5%AE%AE%E3%82%AB%E3%83%AB%E3%82%BF-cv-%E8%8A%B1%E6%BE%A4%E9%A6%99%E8%8F%9C</loc>
-    <lastmod>2026-08-05</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://kanau-songlist.pages.dev/song/%E7%A0%82%E7%B3%96%E7%8E%89%E3%81%AE%E6%9C%88-%E3%82%84%E3%81%AA%E3%81%8E%E3%81%AA%E3%81%8E</loc>
     <lastmod>2026-11-14</lastmod>
     <changefreq>monthly</changefreq>
@@ -1269,6 +1269,12 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E7%BF%A1%E7%BF%A0%E3%81%AE%E3%81%BE%E3%81%A1-%E3%83%A1%E3%83%AB</loc>
     <lastmod>2026-11-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://kanau-songlist.pages.dev/song/%E6%B0%B4%E6%B2%A1%E2%96%BD%E3%81%88%E3%81%99%E3%81%91%E3%83%BC%E3%81%B7-%E5%A4%A2%E5%B7%9D%E3%81%8B%E3%81%AA%E3%81%86</loc>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1441,12 +1447,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E6%B0%B4%E6%B2%A1%E2%96%BD%E3%81%88%E3%81%99%E3%81%91%E3%83%BC%E3%81%B7-%E5%A4%A2%E5%B7%9D%E3%81%8B%E3%81%AA%E3%81%86</loc>
-    <lastmod>2026-11-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://kanau-songlist.pages.dev/song/%E5%90%8D%E5%89%8D%E3%81%AE%E3%81%AA%E3%81%84%E6%80%AA%E7%89%A9-egoist</loc>
     <lastmod>2026-06-28</lastmod>
     <changefreq>monthly</changefreq>
@@ -1533,6 +1533,12 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E6%92%AB%E3%81%A7%E3%82%93%E3%81%AA-%E6%9F%8A%E3%83%9E%E3%82%B0%E3%83%8D%E3%82%BF%E3%82%A4%E3%83%88</loc>
     <lastmod>2026-04-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://kanau-songlist.pages.dev/song/%E3%83%AD%E3%83%BC%E3%83%A9-%E8%A5%BF%E5%B3%B6%E5%B0%8A%E5%A4%A7</loc>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1725,12 +1731,6 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E7%99%BD%E6%97%A5-king-gnu</loc>
     <lastmod>2026-11-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E3%83%AD%E3%83%BC%E3%83%A9-%E8%A5%BF%E5%B3%B6%E5%B0%8A%E5%A4%A7</loc>
-    <lastmod>2026-09-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -4833,6 +4833,12 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E5%A4%A9%E6%A8%82-%E3%82%86%E3%81%86%E3%82%86</loc>
     <lastmod>2022-09-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://kanau-songlist.pages.dev/?v=5cm6cWdS0Ek</loc>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
