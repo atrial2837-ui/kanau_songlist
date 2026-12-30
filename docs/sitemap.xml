@@ -859,6 +859,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://kanau-songlist.pages.dev/song/overdose-%E3%81%AA%E3%81%A8%E3%82%8A</loc>
+    <lastmod>2026-12-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://kanau-songlist.pages.dev/song/%E5%BE%85%E3%81%A4%E3%82%8F-%E3%81%82%E3%81%BF%E3%82%93</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
@@ -921,12 +927,6 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E3%83%A9%E3%83%A0%E3%81%AE%E3%83%A9%E3%83%96%E3%82%BD%E3%83%B3%E3%82%B0-%E6%9D%BE%E8%B0%B7%E7%A5%90%E5%AD%90</loc>
     <lastmod>2026-11-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://kanau-songlist.pages.dev/song/overdose-%E3%81%AA%E3%81%A8%E3%82%8A</loc>
-    <lastmod>2026-12-18</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -3901,6 +3901,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://kanau-songlist.pages.dev/song/%E7%B3%B8-%E4%B8%AD%E5%B3%B6%E3%81%BF%E3%82%86%E3%81%8D</loc>
+    <lastmod>2021-06-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://kanau-songlist.pages.dev/song/%E3%81%84%E3%81%91%E3%81%AA%E3%81%84%E3%83%9C%E3%83%BC%E3%83%80%E3%83%BC%E3%83%A9%E3%82%A4%E3%83%B3-%E3%83%AF%E3%83%AB%E3%82%AD%E3%83%A5%E3%83%BC%E3%83%AC</loc>
     <lastmod>2023-03-18</lastmod>
     <changefreq>monthly</changefreq>
@@ -4173,12 +4179,6 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E6%80%9D%E6%98%A5%E6%9C%9F%E5%B0%91%E5%B9%B4%E5%B0%91%E5%A5%B3-%E7%A0%82%E7%B2%92</loc>
     <lastmod>2020-08-03</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E7%B3%B8-%E4%B8%AD%E5%B3%B6%E3%81%BF%E3%82%86%E3%81%8D</loc>
-    <lastmod>2021-06-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
