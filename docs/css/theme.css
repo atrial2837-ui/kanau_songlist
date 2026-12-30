@@ -526,7 +526,25 @@ kbd {
   height: auto;
 }
 .song-detail-thumb.placeholder {
-  display: block;
+  display: grid;
+  place-items: center;
+}
+.song-detail-thumb.placeholder .unavailable-badge { margin: 0; }
+
+/* 非公開・削除で開けない歌枠の印 */
+.unavailable-badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 /* サムネ右下に「その曲が始まる位置」を出す。押すとその地点から YouTube が開く */
 .song-detail-at {

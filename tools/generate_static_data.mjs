@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,8 +10,18 @@ import { formatStaticDataFiles } from '../src/adapter/presenter/static-data-pres
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.join(path.resolve(__dirname, '..'), 'docs', 'data');
 
+/** 前回の生成で非公開だった枠のURL。公開状態を判定できなかったときに引き継ぐ */
+function readPreviousUnavailableUrls() {
+  try {
+    const previous = JSON.parse(fs.readFileSync(path.join(OUT_DIR, 'streams.json'), 'utf8'));
+    return Object.values(previous.channels || {}).flat().filter((s) => s.unavailable).map((s) => s.url);
+  } catch {
+    return [];
+  }
+}
+
 async function main() {
-  const deps = createD1RestDepsFromEnv();
+  const deps = { ...createD1RestDepsFromEnv(), previousUnavailableUrls: readPreviousUnavailableUrls() };
 
   console.log('Fetching D1 data via UseCase...');
   const staticData = await generateStaticData(deps);

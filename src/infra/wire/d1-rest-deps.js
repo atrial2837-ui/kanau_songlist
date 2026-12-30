@@ -15,6 +15,7 @@ import {
 } from '../d1-rest/index.js';
 import { SystemClock } from '../clock/system-clock.js';
 import { FetchSpreadsheetGateway } from '../spreadsheet/fetch-spreadsheet-gateway.js';
+import { FetchVideoAvailabilityGateway } from '../youtube/fetch-video-availability-gateway.js';
 
 /**
  * @param {{ accountId: string, databaseId: string, apiToken: string }} config
@@ -30,6 +31,7 @@ export function createD1RestDeps(config) {
     stats: new D1RestSongChannelStatsRepository(client),
     timestamps: new D1RestTimestampRepository(client),
     spreadsheet: new FetchSpreadsheetGateway(),
+    videoAvailability: new FetchVideoAvailabilityGateway(),
     clock: new SystemClock(),
   };
 }

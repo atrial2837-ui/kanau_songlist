@@ -93,6 +93,7 @@ export function collectPerformances(streamsPayload) {
           title: stream.title || '',
           url: stream.url || '',
           channel: stream.channel || '',
+          unavailable: !!stream.unavailable,
           t: item.t == null ? null : Number(item.t),
         });
       }
@@ -217,12 +218,16 @@ export function buildSongPage(song, performances, slug) {
     const videoId = videoIdFromUrl(p.url);
     const youtube = youtubeUrlAt(p.url, at);
     const inSite = videoId ? `/?v=${videoId}${at ? `&amp;t=${at}` : ''}` : '/?tab=timeline';
+    // 非公開の枠は動画にもビューワーにも行けないため、リンクの代わりに印を出す
+    const links = p.unavailable
+      ? '<span class="private">非公開（現在は視聴できません）</span>'
+      : `${youtube ? `<a href="${escapeHtml(youtube)}" rel="noopener nofollow" target="_blank">YouTubeで${at ? 'この曲から' : ''}見る</a>` : ''}
+      <a href="${inSite}">この歌枠のセトリ</a>`;
     return `  <li>
     <span class="date">${escapeHtml(p.date)}</span>${at ? ` <span class="mute">${escapeHtml(formatSeconds(at))}〜</span>` : ''}
     <span class="stitle">${escapeHtml(p.title)}</span>
     <span class="links">
-      ${youtube ? `<a href="${escapeHtml(youtube)}" rel="noopener nofollow" target="_blank">YouTubeで${at ? 'この曲から' : ''}見る</a>` : ''}
-      <a href="${inSite}">この歌枠のセトリ</a>
+      ${links}
     </span>
   </li>`;
   }).join('\n');

@@ -6,10 +6,10 @@
 <title>歌枠管理｜夢川かなう 歌唱データベース</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="assets/site-icon.svg">
-<link rel="stylesheet" href="css/theme.css?v=d692ebde81">
-<link rel="stylesheet" href="css/components.css?v=d692ebde81">
-<link rel="stylesheet" href="css/views.css?v=d692ebde81">
-<link rel="stylesheet" href="css/admin.css?v=d692ebde81">
+<link rel="stylesheet" href="css/theme.css?v=5da7ff70e7">
+<link rel="stylesheet" href="css/components.css?v=5da7ff70e7">
+<link rel="stylesheet" href="css/views.css?v=5da7ff70e7">
+<link rel="stylesheet" href="css/admin.css?v=5da7ff70e7">
 </head>
 <body>
 <header class="topbar">
@@ -94,6 +94,10 @@
       <hr style="margin:16px 0;border:none;border-top:1px solid var(--border)">
       <h3 style="margin:0 0 12px;font-size:15px">セトリ編集</h3>
       <p class="admin-note" id="setlist-count">曲リスト</p>
+      <p class="admin-note">
+        曲名かアーティストの欄に打つと、登録済みの曲が候補に出ます。選ぶと登録済みの表記で入ります（↑↓で移動、Enterで決定）。
+        「新規」と付いた行は、保存すると新しい曲として登録されます。
+      </p>
       <div id="setlist-rows-wrap"></div>
       <div class="admin-actions">
         <button class="btn ghost" id="add-setlist-row-btn" type="button">＋ 曲を追加</button>
@@ -451,6 +455,6 @@
   </section>
 </main>
 
-<script type="module" src="dist/admin.js?v=d692ebde81"></script>
+<script type="module" src="dist/admin.js?v=5da7ff70e7"></script>
 </body>
 </html>

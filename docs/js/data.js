@@ -174,6 +174,13 @@ function hydrateDataset(dataset) {
   if (!Array.isArray(dataset.artists)) dataset.artists = [];
 
   for (const stream of dataset.streams) {
+    // 非公開の枠は URL を外す。どの画面も「URLが無ければリンクを出さない」ので、
+    // ここで外せば全画面のリンクと再生がまとめて止まる。
+    // 元の URL は保存済みプレイリストの照合(streamKey)に要るため別名で残す。
+    if (stream.unavailable && stream.url) {
+      stream.hiddenUrl = stream.url;
+      stream.url = '';
+    }
     stream.date = parseApiDate(stream.date);
     stream.monthKey = stream.monthKey || (
       stream.date

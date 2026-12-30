@@ -569,6 +569,11 @@ export async function _maybeOpenSharedVideo() {
   for (const ds of dsets) {
     const found = (ds.streams || []).find(s => youtubeVideoId(s.url) === v);
     if (found) { openStreamViewer(found, t); return true; }
+    if ((ds.streams || []).some(s => s.unavailable && youtubeVideoId(s.hiddenUrl) === v)) {
+      writeUrlState({ v: '', t: 0 }, { replace: true });
+      setTimeout(() => alert('この配信は非公開になっているため、再生できません。'), 0);
+      return false;
+    }
   }
 
   // MV（music.json）から探す
@@ -1391,6 +1396,15 @@ function _svQueueAfterRender(el) {
   if (listEl && cur) listEl.scrollTop = Math.max(0, cur.offsetTop - listEl.clientHeight / 2);
 }
 
+/** idx から step 方向へ、再生できる(非公開でない)いちばん近い配信を返す */
+function _svPlayableNeighbor(streams, idx, step) {
+  if (idx < 0) return null;
+  for (let i = idx + step; i >= 0 && i < streams.length; i += step) {
+    if (streams[i].url) return streams[i];
+  }
+  return null;
+}
+
 /** 連続再生: 現在より1つ古い配信（配列の次のインデックス）を開く */
 function _svPlayNext() {
   const streams = state.data?.streams || [];
@@ -1398,8 +1412,7 @@ function _svPlayNext() {
   const stream = viewer?._currentStream;
   if (!stream) return;
   const idx = streams.findIndex(s => s.channel === stream.channel && s.index === stream.index);
-  if (idx < 0 || idx >= streams.length - 1) return;
-  openStreamViewer(streams[idx + 1]);
+  openStreamViewer(_svPlayableNeighbor(streams, idx, 1));
 }
 
 async function _svPlayNextMv(stream) {
@@ -1514,8 +1527,7 @@ function _svPlayPrev() {
   const stream = viewer?._currentStream;
   if (!stream) return;
   const idx = streams.findIndex(s => s.channel === stream.channel && s.index === stream.index);
-  if (idx <= 0) return;
-  openStreamViewer(streams[idx - 1]);
+  openStreamViewer(_svPlayableNeighbor(streams, idx, -1));
 }
 
 function _svTogglePlayback() {
@@ -1625,8 +1637,8 @@ function _svRenderBelowPlayer(stream) {
 
   // streams[0] = 最新, streams[n] = 最古
   // "古い" = idx+1, "新しい" = idx-1
-  const olderStream = idx >= 0 && idx < streams.length - 1 ? streams[idx + 1] : null;
-  const newerStream = idx > 0 ? streams[idx - 1] : null;
+  const olderStream = _svPlayableNeighbor(streams, idx, 1);
+  const newerStream = _svPlayableNeighbor(streams, idx, -1);
 
   // 関連配信: 曲かぶりが多い順
   const songTitles = new Set(stream.songs.map(s => s.title));
@@ -1636,7 +1648,7 @@ function _svRenderBelowPlayer(stream) {
       const shared = s.songs.filter(sg => songTitles.has(sg.title));
       return { stream: s, overlap: shared.length, sharedSongs: shared.slice(0, 3).map(sg => sg.title) };
     })
-    .filter(r => r.overlap > 0)
+    .filter(r => r.overlap > 0 && r.stream.url)
     .sort((a, b) => b.overlap - a.overlap)
     .slice(0, 8);
 
@@ -1787,7 +1799,7 @@ async function _svRenderBelowPlayerMv(stream) {
       if (hit) related.push({ stream: s, songTitle: hit.title });
     }
   }
-  const relatedShown = related.slice(0, 8);
+  const relatedShown = related.filter(r => r.stream.url).slice(0, 8);
 
   // ── ほかの動画: 同タイプ優先で最大12件 ──
   const typeLabels = { original: 'オリジナル', office: 'Re:AcT', character: 'キャラソン', cover: 'カバー' };

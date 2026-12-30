@@ -48,6 +48,8 @@ function formatStaticStreamRecord(stream) {
     date: stream.date,
     title: stream.title,
     url: stream.url,
+    // 非公開・削除の枠だけに付ける
+    ...(stream.unavailable ? { unavailable: true } : {}),
     songCount: stream.songCount,
     // t は曲の開始秒（承認済みタイムスタンプ）。無い曲では欠落させて容量を抑える。
     songs: stream.songs.map(({ key, t }) => (t == null ? { key } : { key, t })),

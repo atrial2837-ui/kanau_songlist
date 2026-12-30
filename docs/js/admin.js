@@ -13,6 +13,12 @@ import {
   updateSetlistRow,
 } from './admin/setlist-rows.js';
 import {
+  buildSongCatalog,
+  extendSongCatalog,
+  isKnownSong,
+  searchSongCatalog,
+} from './admin/song-picker.js';
+import {
   COMMENT_TEMPLATES,
   DEFAULT_META_ROWS,
   formatSeconds,
@@ -444,6 +450,12 @@ async function loadStatus() {
     $('#api-detail').textContent = `最新データ: ${fmtDate(parseDate(stats.updateDate))} / 公開サイトと同じ静的JSONを確認しています。`;
     renderSync(data, elapsed);
     renderQuality(data);
+    // 先に開いた枠や検索で足した曲(公開データに未反映)は残す
+    _songCatalog = extendSongCatalog(
+      buildSongCatalog(Object.values(data.channels || {}).flatMap((ch) => ch.songs || [])),
+      _songCatalog.items,
+    );
+    _refreshNewSongMarks();
 
     const channels = Object.values(data.channels || {});
     $('#channel-rows').innerHTML = channels.map((channel) => {
@@ -1023,6 +1035,138 @@ let _dragFrom = null;
 
 const SETLIST_FIELDS = ['title', 'artist', 'displayKey', 'genre'];
 
+/* ── 登録済みの曲を探して選ぶ ── */
+
+/** 登録済みの曲の目録。公開データで作り、検索APIで見つかった曲を足していく */
+let _songCatalog = buildSongCatalog([]);
+/** @type {{ input: HTMLInputElement, index: number, items: object[], active: number }|null} 開いている候補 */
+let _songPick = null;
+let _songSearchTimer = 0;
+
+const _isNewSong = (row) => !!row.title.trim() && _songCatalog.items.length > 0
+  && !isKnownSong(_songCatalog, row.title, row.artist);
+
+/** 登録済みの曲と表記が一致しない行に「新規」を出す（入力中は再描画せず印だけ更新する） */
+function _refreshNewSongMarks() {
+  document.querySelectorAll('[data-setlist-new]').forEach((el) => {
+    const row = _setlistRows[Number(el.dataset.setlistNew)];
+    el.hidden = !row || !_isNewSong(row);
+  });
+}
+
+function _closeSongPicker() {
+  clearTimeout(_songSearchTimer);
+  _songPick?.input.setAttribute('aria-expanded', 'false');
+  _songPick?.input.removeAttribute('aria-activedescendant');
+  _songPick = null;
+  $('#song-picker')?.remove();
+}
+
+function _renderSongPicker(input) {
+  const items = searchSongCatalog(_songCatalog, input.value);
+  if (!items.length) { _closeSongPicker(); return; }
+
+  let box = $('#song-picker');
+  if (!box) {
+    box = document.createElement('ul');
+    box.id = 'song-picker';
+    box.className = 'song-picker';
+    box.setAttribute('role', 'listbox');
+    box.setAttribute('aria-label', '登録済みの曲');
+    document.body.append(box); // 表は横スクロールの枠内にあり、中に置くと切れる
+    // 選ぶ前に入力欄のフォーカスが外れて閉じるのを防ぐ
+    box.addEventListener('mousedown', (event) => event.preventDefault());
+    box.addEventListener('click', (event) => {
+      const option = event.target.closest('[data-pick]');
+      if (option) _pickSong(Number(option.dataset.pick));
+    });
+  }
+  _songPick = { input, index: Number(input.dataset.setlistIndex), items, active: -1 };
+  box.innerHTML = items.map((song, i) => `
+    <li role="option" id="song-pick-${i}" data-pick="${i}" aria-selected="false">
+      <span class="song-picker-title">${escapeHtml(song.title)}</span>
+      <span class="song-picker-artist">${escapeHtml(song.artist || '（アーティスト未登録）')}</span>
+      <span class="song-picker-count">${song.count}回</span>
+    </li>`).join('');
+  input.setAttribute('aria-expanded', 'true');
+  _placeSongPicker();
+}
+
+function _placeSongPicker() {
+  const box = $('#song-picker');
+  if (!box || !_songPick) return;
+  const rect = _songPick.input.getBoundingClientRect();
+  const width = Math.min(Math.max(rect.width, 340), window.innerWidth - 16);
+  box.style.width = `${width}px`;
+  box.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))}px`;
+  // 下に入りきらなければ上に出す
+  const below = window.innerHeight - rect.bottom >= Math.min(box.offsetHeight, 200) + 8;
+  box.style.top = `${below ? rect.bottom + 4 : Math.max(8, rect.top - box.offsetHeight - 4)}px`;
+}
+
+function _moveSongPick(step) {
+  const n = _songPick.items.length;
+  _songPick.active = (_songPick.active + step + (_songPick.active < 0 && step < 0 ? 1 : 0) + n) % n;
+  $('#song-picker').querySelectorAll('[data-pick]').forEach((el, i) => {
+    el.setAttribute('aria-selected', String(i === _songPick.active));
+    if (i === _songPick.active) el.scrollIntoView({ block: 'nearest' });
+  });
+  _songPick.input.setAttribute('aria-activedescendant', `song-pick-${_songPick.active}`);
+}
+
+/** 選んだ曲の表記で曲名とアーティストを埋める。キーとジャンルは曲に登録済みの値が使われるので空にする */
+function _pickSong(i) {
+  const song = _songPick?.items[i];
+  if (!song) return;
+  const { index } = _songPick;
+  _closeSongPicker();
+  const rows = _setlistRows.slice();
+  rows[index] = { ...rows[index], title: song.title, artist: song.artist, displayKey: '', genre: '' };
+  _setSetlistRows(rows, `[data-setlist-field="title"][data-setlist-index="${index}"]`);
+}
+
+/** 入力に合わせて候補を出す。手元の目録ですぐ出し、少し待ってから D1 の最新も調べて足す */
+function _onSongQuery(input) {
+  _renderSongPicker(input);
+  clearTimeout(_songSearchTimer);
+  const query = input.value.trim();
+  if (query.length < 2) return;
+  _songSearchTimer = setTimeout(async () => {
+    try {
+      const data = await adminApi(`songs/search?q=${encodeURIComponent(query)}`);
+      const next = extendSongCatalog(_songCatalog, data.songs || data.rows || []);
+      if (next === _songCatalog) return;
+      _songCatalog = next;
+      _refreshNewSongMarks();
+      if (document.activeElement === input && input.value.trim() === query) _renderSongPicker(input);
+    } catch (_) { /* 目録の候補だけで続ける */ }
+  }, 300);
+}
+
+function _initSongPicker(wrap) {
+  const target = (event) => event.target.closest?.('[data-setlist-field="title"], [data-setlist-field="artist"]');
+  wrap.addEventListener('input', (event) => {
+    const input = target(event);
+    if (input) _onSongQuery(input);
+    _refreshNewSongMarks();
+  });
+  wrap.addEventListener('focusout', (event) => { if (target(event)) _closeSongPicker(); });
+  wrap.addEventListener('keydown', (event) => {
+    const input = target(event);
+    if (!input || event.isComposing) return; // 変換確定の Enter で選ばない
+    if (event.key === 'ArrowDown' && !_songPick) { event.preventDefault(); _onSongQuery(input); return; }
+    if (!_songPick) return;
+    if (event.key === 'ArrowDown') { event.preventDefault(); _moveSongPick(1); }
+    else if (event.key === 'ArrowUp') { event.preventDefault(); _moveSongPick(-1); }
+    else if (event.key === 'Enter') { event.preventDefault(); _pickSong(Math.max(0, _songPick.active)); }
+    else if (event.key === 'Escape') { event.preventDefault(); _closeSongPicker(); }
+  });
+  window.addEventListener('scroll', _placeSongPicker, { passive: true, capture: true });
+  window.addEventListener('resize', _placeSongPicker);
+}
+
+const SONG_PICKER_ATTRS = 'autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="song-picker"';
+
 function _setlistRowHtml(row, i, total) {
   const cell = (field, placeholder, extra = '') => `
     <td><input data-setlist-field="${field}" data-setlist-index="${i}"
@@ -1030,9 +1174,10 @@ function _setlistRowHtml(row, i, total) {
   return `
     <tr data-setlist-row="${i}" draggable="true">
       <td class="setlist-handle" title="ドラッグで並び替え" aria-hidden="true">⠿</td>
-      <td class="setlist-pos">${i + 1}</td>
-      ${cell('title', '曲名')}
-      ${cell('artist', 'アーティスト')}
+      <td class="setlist-pos">${i + 1}<span class="setlist-new" data-setlist-new="${i}" ${_isNewSong(row) ? '' : 'hidden'}
+        title="登録済みの曲と一致しないため、保存すると新しい曲として登録されます">新規</span></td>
+      ${cell('title', '曲名・歌手で検索', SONG_PICKER_ATTRS)}
+      ${cell('artist', 'アーティスト', SONG_PICKER_ATTRS)}
       ${cell('displayKey', '±0 / 原キー')}
       ${cell('genre', 'ジャンル', 'list="setlist-genre-list"')}
       <td class="setlist-ops">
@@ -1090,6 +1235,7 @@ function _initSetlistRowEvents() {
   const wrap = $('#setlist-rows-wrap');
   if (!wrap) return;
 
+  // 候補より先に state を更新したいので、曲検索のリスナーは最後に足す（この関数の末尾）
   // 入力は state だけ更新する（再描画するとフォーカスが飛ぶため）
   wrap.addEventListener('input', (event) => {
     const input = event.target.closest('[data-setlist-field]');
@@ -1161,6 +1307,8 @@ function _initSetlistRowEvents() {
     _dragFrom = null;
     wrap.querySelectorAll('.is-drop-target').forEach((el) => el.classList.remove('is-drop-target'));
   });
+
+  _initSongPicker(wrap);
 }
 
 /**
@@ -1193,6 +1341,8 @@ async function _loadStreamForEdit(streamId) {
     $('#edit-stream-url').value = s.url || '';
     $('#edit-songs-text').value = data.songsText || '';
     _setlistRows = parseSetlistText(data.songsText || '');
+    // すでに D1 にある曲なので、公開データに未反映でも「新規」と出さない
+    _songCatalog = extendSongCatalog(_songCatalog, _setlistRows);
     _renderSetlistRows();
     $('#edit-preview-box').innerHTML = '';
     $('#stream-info-status').textContent = '';

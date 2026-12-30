@@ -61,6 +61,7 @@ export async function generateStaticData(deps) {
   const dataset = await buildDataset(deps);
 
   await attachTimestamps(deps, dataset);
+  await attachAvailability(deps, dataset);
 
   // 現在時刻を ISO 文字列で取得
   const generatedAt = deps.clock.now().toISOString();
@@ -89,6 +90,37 @@ export async function generateStaticData(deps) {
   };
 
   return split;
+}
+
+/**
+ * 非公開・削除で開けない歌枠に `unavailable: true` を付ける。
+ *
+ * 判定できなかった動画は前回の状態を引き継ぐ。一時的な通信エラーで
+ * 非公開の表示が消えたり、公開中の枠のリンクが止まったりしないようにするため。
+ *
+ * videoAvailability を持たない構成では何もしない。
+ *
+ * @param {GenerateStaticDataDeps & {
+ *   videoAvailability?: import('../domain/port/gateways/video-availability-gateway.js').VideoAvailabilityGateway,
+ *   previousUnavailableUrls?: Iterable<string>,
+ * }} deps
+ * @param {{ channels: Record<string, { streams: object[] }> }} dataset
+ */
+export async function attachAvailability(deps, dataset) {
+  if (!deps.videoAvailability) return;
+
+  const streams = Object.values(dataset.channels || {})
+    .flatMap((channelData) => channelData.streams || [])
+    .filter((stream) => stream.url);
+  const states = await deps.videoAvailability.check(streams.map((stream) => stream.url));
+  const previous = new Set(deps.previousUnavailableUrls || []);
+
+  for (const stream of streams) {
+    const state = states.get(stream.url) ?? 'unknown';
+    if (state === 'unavailable' || (state === 'unknown' && previous.has(stream.url))) {
+      stream.unavailable = true;
+    }
+  }
 }
 
 /**

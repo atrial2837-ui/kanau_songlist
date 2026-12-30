@@ -1,5 +1,5 @@
 import { state } from '../store.js';
-import { $, escapeHtml, fmtDate, fmtMonth, youtubeThumb } from '../utils.js';
+import { $, escapeHtml, fmtDate, fmtMonth, unavailableBadge, youtubeThumb, youtubeVideoId } from '../utils.js';
 import { periodHits, buildMonthly, buildHeatmap, heatLevel } from '../domain-compat.js';
 import { getToday } from '../store.js';
 import { icon } from '../icons.js';
@@ -217,6 +217,13 @@ function _fmtPos(sec) {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `${m}:${String(ss).padStart(2, '0')}`;
 }
 
+/** 履歴には URL が残っているため、後から非公開になった枠をここで見分ける */
+function _isHistoryUnavailable(entry) {
+  const id = youtubeVideoId(entry?.url);
+  const streams = state.channelData?.combined?.streams || state.data?.streams || [];
+  return !!id && streams.some(s => s.unavailable && youtubeVideoId(s.hiddenUrl) === id);
+}
+
 function renderResumeSection() {
   const entries = getWatchHistory().slice(0, 6);
   if (!entries.length) return '';
@@ -230,13 +237,14 @@ function renderResumeSection() {
       </div>
       <div class="dashboard-resume-list" id="dashboard-resume-list">
         ${entries.map((e, i) => {
-          const thumb = youtubeThumb(e.url);
+          const hidden = _isHistoryUnavailable(e);
+          const thumb = hidden ? '' : youtubeThumb(e.url);
           const days = Math.floor((Date.now() - (e.updatedAt || 0)) / 86400000);
           const ago = days <= 0 ? '今日' : `${days}日前`;
           return `
-          <button class="dashboard-resume-item" type="button" data-resume-idx="${i}" title="${escapeHtml(e.title || '')}">
+          <button class="dashboard-resume-item" type="button" data-resume-idx="${i}"${hidden ? ' disabled' : ''} title="${escapeHtml(e.title || '')}">
             ${thumb ? `<img class="dashboard-resume-thumb" src="${escapeHtml(thumb)}" alt="" width="320" height="180" loading="lazy" referrerpolicy="no-referrer">` : '<div class="dashboard-resume-thumb"></div>'}
-            <span class="dashboard-resume-title">${escapeHtml(e.title || '動画')}</span>
+            <span class="dashboard-resume-title">${unavailableBadge({ unavailable: hidden })}${escapeHtml(e.title || '動画')}</span>
             <span class="dashboard-resume-meta">${icon('time')} ${_fmtPos(e.t)} から ・ ${ago}</span>
           </button>`;
         }).join('')}
@@ -252,7 +260,7 @@ function bindResumeSection() {
       const btn = e.target.closest('[data-resume-idx]');
       if (!btn) return;
       const entry = getWatchHistory()[Number(btn.dataset.resumeIdx)];
-      if (!entry?.url) return;
+      if (!entry?.url || _isHistoryUnavailable(entry)) return;
       let target = null;
       if (entry.channel != null && entry.index != null) {
         const all = state.channelData?.combined?.streams || state.data?.streams || [];
@@ -278,7 +286,7 @@ function bindResumeSection() {
           ? streams.find(s => s.channel === entry.channel && s.index === entry.index)
           : null;
         if (stream?.url) return { kind: 'stream', key: `${stream.channel}:${stream.index}`, stream };
-        if (entry.url) return { kind: 'mv', key: `history:${i}`, video: { url: entry.url, title: entry.title || '動画', isMv: !!entry.isMv } };
+        if (entry.url && !_isHistoryUnavailable(entry)) return { kind: 'mv', key: `history:${i}`, video: { url: entry.url, title: entry.title || '動画', isMv: !!entry.isMv } };
         return null;
       }).filter(Boolean);
       if (!items.length) return;
@@ -297,7 +305,7 @@ function renderRecentStreamsCard(recent) {
       ${recent.map(s => `
         <div class="activity-row">
           <span class="a-date">${fmtDate(s.date)}</span>
-          <span class="a-title">${s.url ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.title || '配信')}</a>` : escapeHtml(s.title)}</span>
+          <span class="a-title">${s.url ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.title || '配信')}</a>` : `${unavailableBadge(s)}${escapeHtml(s.title || '配信')}`}</span>
           <span class="a-meta">${icon('mic')} ${s.songs.length}曲</span>
         </div>
       `).join('')}

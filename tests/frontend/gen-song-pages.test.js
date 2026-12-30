@@ -261,3 +261,13 @@ describe('buildSongIndexPage', () => {
     assert.ok(first > 0 && second > 0 && first < second, '回数の多い曲が先に来る');
   });
 });
+
+describe('非公開の歌枠', () => {
+  it('曲ページでは印を出し、動画へもビューワーへもリンクしない', () => {
+    const payload = { channels: { new: [{ date: '2026-07-01', title: '枠', url: 'https://youtu.be/BBBBBBBBBBB', unavailable: true, songs: [{ key: 'a__x', t: 90 }] }] } };
+    const song = { key: 'a__x', title: 'A', artist: 'X', count: 1, genre: '', displayKey: '' };
+    const html = buildSongPage(song, collectPerformances(payload).get('a__x'), 'a-x');
+    assert.ok(html.includes('非公開'));
+    assert.ok(!html.includes('BBBBBBBBBBB'));
+  });
+});

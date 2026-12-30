@@ -11,7 +11,7 @@
  */
 
 import { state } from '../../store.js';
-import { $, escapeHtml, fmtDate, streamKey, youtubeThumb, youtubeVideoId } from '../../utils.js';
+import { $, escapeHtml, fmtDate, streamKey, unavailableBadge, youtubeThumb, youtubeVideoId } from '../../utils.js';
 import { icon } from '../../icons.js';
 import { openStreamViewer, playMyListInViewer } from '../../player/stream-player.js';
 import { getPlaylists as storeGetPlaylists, savePlaylists as storeSavePlaylists, isStreamInAnyPlaylist } from '../../player/playlists-store.js';
@@ -195,7 +195,7 @@ function _renderPlaylistCard(pl, allStreams) {
         ${dragHandle}
         <div class="pl-stream-info">
           <span class="pl-stream-date">${fmtDate(stream.date)}</span>
-          <span class="pl-stream-title">${escapeHtml(stream.title || '配信')}</span>
+          <span class="pl-stream-title">${unavailableBadge(stream)}${escapeHtml(stream.title || '配信')}</span>
           <span class="pl-stream-meta">第${stream.index}枠 · ${stream.songs?.length ?? 0}曲</span>
         </div>
         <div class="pl-stream-actions">

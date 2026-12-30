@@ -256,6 +256,50 @@
   text-align: right !important;
 }
 
+/* 登録済みの曲と一致しない行 */
+.setlist-new {
+  display: block;
+  margin-top: 2px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--orange-bg);
+  color: var(--orange-text);
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.setlist-new[hidden] { display: none; }
+
+/* 登録済みの曲の候補（入力欄の直下に重ねる） */
+.song-picker {
+  position: fixed;
+  z-index: 300;
+  max-height: 320px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+.song-picker li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 10px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.song-picker li:hover,
+.song-picker li[aria-selected='true'] { background: var(--primary-soft); }
+.song-picker-title { color: var(--ink); font-size: 13px; font-weight: 700; }
+.song-picker-artist { grid-row: 2; color: var(--ink-mute); font-size: 11.5px; }
+.song-picker-title,
+.song-picker-artist { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.song-picker-count { grid-row: 1 / 3; grid-column: 2; align-self: center; color: var(--ink-mute); font-size: 11.5px; }
+
 .setlist-ops {
   width: 1px;
   white-space: nowrap;

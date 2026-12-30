@@ -5,7 +5,7 @@
  * 全体再描画は initAllStreams({ rerender }) で親ビューから注入される。
  */
 
-import { $, escapeHtml, fmtDate, streamKey, youtubeThumb, youtubeThumbHq } from '../../utils.js';
+import { $, escapeHtml, fmtDate, streamKey, unavailableBadge, youtubeThumb, youtubeThumbHq } from '../../utils.js';
 import { isStreamInAnyPlaylist } from '../../player/playlists-store.js';
 
 const PER_PAGE = 24; // 4列 × 6行
@@ -66,14 +66,14 @@ export function renderAllStreams(streams) {
     const thumbFb = youtubeThumb(s.url);
     const songCount = s.songs?.length ?? 0;
     return `
-      <button class="pl-sg-card" type="button" data-stream-play="${escapeHtml(skey)}"
+      <button class="pl-sg-card${s.unavailable ? ' is-unavailable' : ''}" type="button" data-stream-play="${escapeHtml(skey)}"${s.unavailable ? ' aria-disabled="true"' : ''}
         title="${escapeHtml(s.title || '配信')}">
         <div class="pl-sg-thumb-wrap">
           ${thumb
             ? `<img class="pl-sg-thumb" src="${escapeHtml(thumb)}"
                 data-fallback="${escapeHtml(thumbFb)}"
                 alt="" loading="lazy" referrerpolicy="no-referrer">`
-            : '<div class="pl-sg-thumb-placeholder"></div>'}
+            : `<div class="pl-sg-thumb-placeholder">${unavailableBadge(s)}</div>`}
           <span class="pl-sg-song-badge">${songCount}<span class="pl-sg-badge-unit">曲</span></span>
           <span class="pl-sg-add${isStreamInAnyPlaylist(skey) ? ' is-saved' : ''}" role="button" tabindex="0"
             aria-label="プレイリストに追加"

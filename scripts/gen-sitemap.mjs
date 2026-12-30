@@ -67,6 +67,7 @@ export function buildSitemapEntries(streamsPayload, today, songEntries = []) {
   const streams = Object.values(streamsPayload?.channels || {}).flat();
   streams.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
   for (const stream of streams) {
+    if (stream.unavailable) continue; // 非公開の枠は開けないので載せない
     const id = videoIdFromUrl(stream.url);
     if (!id || seen.has(id)) continue;
     seen.add(id);

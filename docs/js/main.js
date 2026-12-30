@@ -3,7 +3,7 @@ import { ensureSongTags, loadAll, loadInitial } from './data.js';
 import { buildIndex } from './search.js';
 import { initTheme, onThemeChange, cycleTheme } from './theme.js';
 import { onRerenderNeeded, destroyAllCharts } from './charts.js';
-import { $, $$, escapeHtml, fmtDate, fmtTs, streamKey, youtubeThumb, youtubeThumbHq, youtubeThumbTiny, youtubeUrlAt, youtubeVideoId } from './utils.js';
+import { $, $$, escapeHtml, fmtDate, fmtTs, streamKey, unavailableBadge, youtubeThumb, youtubeThumbHq, youtubeThumbTiny, youtubeUrlAt, youtubeVideoId } from './utils.js';
 import { DEFAULT_CHANNEL } from './config.js';
 import { readUrlState, writeUrlState } from './url-state.js';
 import { buildPageMeta } from './seo-meta.js';
@@ -523,6 +523,14 @@ function jumpToStreamFromDetail(song, ref) {
   $('#panel-timeline').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+/** 曲で絞り込まずに、タイムラインの該当枠を開く */
+function jumpToStream(stream) {
+  state.timelineFilter = null;
+  state.timelineFocus = streamKey(stream);
+  state.timelineLimit = 9999;
+  activateTab('timeline');
+}
+
 function searchArtistFromDetail(song) {
   searchArtistName(song.artist || '');
 }
@@ -594,7 +602,7 @@ function openSongDetail(key) {
         <div class="song-detail-stream">
           ${ref.thumbnail && ref.url
             ? `<a class="song-detail-thumb-link" href="${escapeHtml(ref.watchUrl)}" target="_blank" rel="noopener" aria-label="${ref.startAt != null ? `この曲の位置（${fmtTs(ref.startAt)}）からYouTubeで開く` : 'YouTubeで開く'}"><img class="song-detail-thumb" src="${escapeHtml(ref.thumbnail)}" data-fallback="${escapeHtml(ref.thumbnailFallback)}" data-tiny="${escapeHtml(ref.thumbnailTiny)}" alt="" loading="lazy" referrerpolicy="no-referrer">${ref.startAt != null ? `<span class="song-detail-at">${escapeHtml(fmtTs(ref.startAt))}</span>` : ''}</a>`
-            : '<div class="song-detail-thumb placeholder"></div>'}
+            : `<div class="song-detail-thumb placeholder">${unavailableBadge(ref)}</div>`}
           <button class="song-detail-frame" type="button" data-detail-action="stream" data-songkey="${escapeHtml(song.key)}" data-streamkey="${escapeHtml(ref.detailKey)}">
             <span>${fmtDate(ref.date)}</span>
             <strong>${escapeHtml(ref.title || '配信')}</strong>
@@ -892,7 +900,8 @@ initSearchPalette((result) => {
   } else if (result.type === 'artist') {
     searchArtistName(result.artist);
   } else if (result.type === 'stream') {
-    openStreamViewer(result.stream);
+    if (result.stream.url) openStreamViewer(result.stream);
+    else jumpToStream(result.stream); // 非公開: 再生できないのでセトリを見せる
   } else if (result.type === 'music-video') {
     openStreamViewer({ ...result.video, isMv: true });
   }

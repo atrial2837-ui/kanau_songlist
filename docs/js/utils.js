@@ -15,7 +15,12 @@ export const fmtDate = formatDateRaw;
 
 export const fmtMonth = formatMonth;
 
-export const streamKey = (stream) => `${stream?.channelCode || stream?.channel || ''}:${stream?.dateText || stream?.streamedOn || stream?.date || ''}:${stream?.url || stream?.title || ''}`;
+export const streamKey = (stream) => `${stream?.channelCode || stream?.channel || ''}:${stream?.dateText || stream?.streamedOn || stream?.date || ''}:${stream?.url || stream?.hiddenUrl || stream?.title || ''}`;
+
+/** 非公開・削除で開けない歌枠に付ける印。開ける枠では空文字 */
+export const unavailableBadge = (stream) => (stream?.unavailable
+  ? '<span class="unavailable-badge" title="YouTubeで非公開または削除されているため開けません">非公開</span>'
+  : '');
 
 export function youtubeVideoId(url) {
   const text = String(url || '');

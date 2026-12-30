@@ -5,7 +5,7 @@
  */
 
 import { state } from '../store.js';
-import { escapeHtml, fmtDate } from '../utils.js';
+import { escapeHtml, fmtDate, unavailableBadge } from '../utils.js';
 import { search as searchSongs } from '../search.js';
 import { icon } from '../icons.js';
 
@@ -237,8 +237,8 @@ function _render(rawQuery) {
         html += `<div class="omni-item" role="option" aria-selected="false" data-omni-idx="${idx++}">
           <span class="omni-item-icon">${icon('calendar')}</span>
           <div class="omni-item-body">
-            <span class="omni-item-title">${_hl(escapeHtml(stream.title || '配信'), q)}</span>
-            <span class="omni-item-meta">${fmtDate(stream.date)}${chLabel ? ' · ' + chLabel : ''} · ${stream.songs?.length || 0}曲 · クリックで再生</span>
+            <span class="omni-item-title">${unavailableBadge(stream)}${_hl(escapeHtml(stream.title || '配信'), q)}</span>
+            <span class="omni-item-meta">${fmtDate(stream.date)}${chLabel ? ' · ' + chLabel : ''} · ${stream.songs?.length || 0}曲 · ${stream.unavailable ? 'クリックでセトリを表示' : 'クリックで再生'}</span>
           </div>
         </div>`;
       }

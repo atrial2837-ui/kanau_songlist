@@ -1,6 +1,6 @@
 import { state } from '../store.js';
 import { TIMELINE_INITIAL, TIMELINE_STEP } from '../config.js';
-import { $, escapeHtml, fmtDate, streamKey } from '../utils.js';
+import { $, escapeHtml, fmtDate, streamKey, unavailableBadge } from '../utils.js';
 import { isStreamInAnyPlaylist } from '../player/playlists-store.js';
 import { groupByYearMonth, sortTimelineStreams, formatStreamSetlist } from './timeline/grouping.js';
 import { icon } from '../icons.js';
@@ -221,7 +221,7 @@ function renderItem(s, idx, filter) {
   }).join('');
   const titleHtml = s.url
     ? `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.title || '配信')}</a>`
-    : escapeHtml(s.title || '配信');
+    : `${unavailableBadge(s)}${escapeHtml(s.title || '配信')}`;
   const watchHtml = s.url
     ? `<span class="watch-actions"><a class="watch-open-link" href="${escapeHtml(s.url)}" target="_blank" rel="noopener" aria-label="YouTubeで開く" data-tooltip="YouTubeで開く" data-tooltip-pos="left">${TIMELINE_PLAY_ICON}</a></span>`
     : '';

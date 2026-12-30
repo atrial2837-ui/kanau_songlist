@@ -4241,10 +4241,14 @@ body.has-sv-fullscreen .container { z-index: auto; }
 }
 
 .pl-sg-thumb-placeholder {
+  display: grid;
+  place-items: center;
   width: 100%;
   height: 100%;
   background: linear-gradient(135deg, var(--surface-2) 0%, var(--surface-3) 100%);
 }
+/* 非公開の枠。プレイリスト追加ボタンは使えるよう、カード全体は無効化しない */
+.pl-sg-card.is-unavailable { cursor: default; }
 
 /* プレイリスト追加ボタン（右上・常時表示。保存済みは色付き） */
 .pl-sg-add {

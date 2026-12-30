@@ -84,3 +84,12 @@ describe('renderSitemap', () => {
     assert.ok(!/[^&]&[^a]/.test(xml.replace(/&amp;/g, '')));
   });
 });
+
+describe('非公開の歌枠', () => {
+  it('sitemap に載せない', () => {
+    const url = 'https://youtu.be/BBBBBBBBBBB';
+    const locs = (extra) => buildSitemapEntries({ channels: { new: [{ date: '2026-07-01', url, ...extra }] } }, TODAY).map(e => e.loc);
+    assert.ok(locs({}).some(l => l.includes('BBBBBBBBBBB')));
+    assert.ok(!locs({ unavailable: true }).some(l => l.includes('BBBBBBBBBBB')));
+  });
+});
