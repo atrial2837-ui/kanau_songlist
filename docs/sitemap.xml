@@ -1477,6 +1477,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://kanau-songlist.pages.dev/song/%E6%84%9B%E3%81%AE%E3%81%86%E3%81%9F-%E5%80%96%E7%94%B0%E4%BE%86%E6%9C%AA</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://kanau-songlist.pages.dev/song/%E5%A4%9C%E3%81%AB%E9%A7%86%E3%81%91%E3%82%8B-from-the-first-take-yoasobi</loc>
     <lastmod>2025-11-14</lastmod>
     <changefreq>monthly</changefreq>
@@ -1641,12 +1647,6 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E3%83%9E%E3%83%AA%E3%83%BC%E3%82%B4%E3%83%BC%E3%83%AB%E3%83%89-%E3%81%82%E3%81%84%E3%81%BF%E3%82%87%E3%82%93</loc>
     <lastmod>2026-05-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://kanau-songlist.pages.dev/song/%E6%84%9B%E3%81%AE%E3%81%86%E3%81%9F-%E5%80%96%E7%94%B0%E4%BE%86%E6%9C%AA</loc>
-    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -2149,12 +2149,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://kanau-songlist.pages.dev/song/sweet-magic-%E6%9C%89%E6%9D%91%E9%BA%BB%E5%A4%AE-%E4%B8%83%E7%80%AC%E3%81%A4%E3%82%80%E3%81%8E</loc>
-    <lastmod>2026-12-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://kanau-songlist.pages.dev/song/clumsy-trick-%E5%A7%AB%E5%B4%8E%E8%8E%89%E6%B3%A2-%E8%96%84%E4%BA%95%E5%8F%8B%E9%87%8C</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
@@ -2553,6 +2547,12 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E5%A5%BD%E3%81%8D%E3%81%99%E3%81%8E%E3%81%A6%E6%BB%85-m-lk</loc>
     <lastmod>2026-08-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://kanau-songlist.pages.dev/song/sweet-magic-%E6%9C%89%E6%9D%91%E9%BA%BB%E5%A4%AE-%E4%B8%83%E7%80%AC%E3%81%A4%E3%82%80%E3%81%8E</loc>
+    <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -3417,6 +3417,18 @@
   <url>
     <loc>https://kanau-songlist.pages.dev/song/%E3%82%A2%E3%83%AA%E3%81%8B-%E3%83%8A%E3%82%B7%E3%81%8B-%E3%82%A2%E3%83%AA%E3%82%A2%E3%83%AA%E3%81%A7%E3%81%99%E2%99%A1-%E6%9C%88%E7%B4%AB%E3%82%A2%E3%83%AA%E3%82%A2</loc>
     <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://kanau-songlist.pages.dev/song/sweet-magic-%E6%9C%89%E6%9D%91%E9%BA%BB%E5%A4%AE-cv-%E4%B8%83%E7%80%AC%E3%81%A4%E3%82%80%E3%81%8E</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://kanau-songlist.pages.dev/song/%E6%84%9B%E3%81%AE%E3%81%86%E3%81%9F-%E4%B8%8D%E6%98%8E</loc>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
