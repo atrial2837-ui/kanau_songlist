@@ -8,6 +8,8 @@ import { icon } from '../icons.js';
 import { _matchSongIdx, _normForMatch, _parseTs, _parseTsCommentLine } from './timestamps/parser.js';
 import { fmtTs as _fmtTs, loadTs as _svLoadTs, saveTs as _svSaveTs, renderSongRow, createTimestampModals } from './timestamp-ui.js';
 import { createShareModal } from './share-modal.js';
+import { createListQueue } from './list-queue.js';
+import { currentSongIndex, songStartTimes } from './current-song.js';
 
 // ─── playerMode 状態機械 ─────────────────────────────────────────────────────
 // 再生サブシステムの表示状態を activeTab(URLルート)から分離して一元管理する。
@@ -820,145 +822,11 @@ async function _svLoadCommunityTs(stream) {
  */
 // ─── Bulk community timestamp proposal ───────────────────────────────────────
 
-// ─── マイリスト再生キュー（ビューワー内） ────────────────────────────────────
-// プレイリストの ▶ から起動し、配信・動画を混在キューとして順に再生する。
-// item: { kind: 'stream'|'mv', key, stream?, video? }
-
-const SV_QUEUE_COLLAPSED_KEY = 'kanauViewerQueueCollapsed';
-
-let _svListQueue = null;        // { name, items, idx, repeat, collapsed }
-
-let _svQueueNavigating = false; // キュー内ナビゲーション中はキューを解除しない
-
-function _svListQueueOpen(idx) {
-  const q = _svListQueue;
-  const item = q?.items?.[idx];
-  if (!item) return;
-  q.idx = idx;
-  _svQueueNavigating = true;
-  try {
-    if (item.kind === 'mv') {
-      openStreamViewer({ url: item.video.url, title: item.video.title, isMv: true });
-    } else {
-      openStreamViewer(item.stream);
-    }
-  } finally {
-    _svQueueNavigating = false;
-  }
-}
-
-export function playMyListInViewer(queue) {
-  if (!queue?.items?.length) return;
-  _svListQueue = {
-    name: queue.name || 'マイリスト',
-    items: queue.items,
-    idx: 0,
-    repeat: localStorage.getItem('kanauListRepeat') === '1',
-    collapsed: localStorage.getItem(SV_QUEUE_COLLAPSED_KEY) === '1',
-  };
-  _svListQueueOpen(Math.max(0, Math.min(queue.idx || 0, queue.items.length - 1)));
-}
-
-export function openMusicQueueInViewer(videos, idx = 0, resumeAt = 0) {
-  if (!videos?.length) return false;
-  const items = videos
-    .filter(v => v?.url)
-    .map((v, i) => {
-      if (v._stream) return { kind: 'stream', key: v._stream.url || `stream:${i}`, stream: v._stream };
-      return { kind: 'mv', key: `mv:${youtubeVideoId(v.url) || i}`, video: { ...v, isMv: true } };
-    });
-  if (!items.length) return false;
-  _svListQueue = {
-    name: '音楽プレイヤーのキュー',
-    items,
-    idx: Math.max(0, Math.min(idx, items.length - 1)),
-    repeat: localStorage.getItem('kanauListRepeat') === '1',
-    collapsed: localStorage.getItem(SV_QUEUE_COLLAPSED_KEY) === '1',
-  };
-  const item = _svListQueue.items[_svListQueue.idx];
-  _svQueueNavigating = true;
-  try {
-    if (item.kind === 'mv') openStreamViewer({ ...item.video, isMv: true }, resumeAt);
-    else openStreamViewer(item.stream, resumeAt);
-  } finally {
-    _svQueueNavigating = false;
-  }
-  return true;
-}
-
-/** プレイヤー下に挿入するキューセクションの HTML（キュー非アクティブ時は空文字） */
-function _svQueueSectionHtml() {
-  const q = _svListQueue;
-  if (!q?.items?.length) return '';
-  const current = q.items[q.idx];
-  const currentTitle = current?.kind === 'mv'
-    ? (current.video?.title || '動画')
-    : (current?.stream?.title || '配信');
-  return `
-    <div class="sv-bp-section sv-queue-section${q.collapsed ? ' is-collapsed' : ''}">
-      <div class="sv-bp-sh sv-queue-head">${icon('playlist')} ${escapeHtml(q.name)}
-        <span class="sv-bp-sh-sub">（${q.idx + 1} / ${q.items.length}）</span>
-        <span class="sv-queue-current">${escapeHtml(currentTitle)}</span>
-        <button class="sv-queue-toggle" type="button"
-          data-svq-action="toggle" aria-expanded="${!q.collapsed}"
-          title="${q.collapsed ? 'キューを開く' : 'キューを閉じる'}">${q.collapsed ? '開く' : '閉じる'}</button>
-        <button class="sv-queue-repeat${q.repeat ? ' is-on' : ''}" type="button"
-          data-svq-action="repeat" aria-pressed="${q.repeat}"
-          title="リストリピート（ON: 最後まで再生したら先頭へ戻る）">${icon('repeat')} リピート</button>
-      </div>
-      <div class="sv-queue-list">
-        ${q.items.map((it, i) => {
-          const title = it.kind === 'mv' ? (it.video?.title || '動画') : (it.stream?.title || '配信');
-          // アイコンは SVG 文字列なので escapeHtml せず、テキスト部分だけエスケープする
-          const metaIcon = it.kind === 'mv' ? icon('video') : icon('calendar');
-          const metaText = it.kind === 'mv'
-            ? '動画'
-            : `${fmtDate(it.stream?.date)}　第${it.stream?.index}枠`;
-          return `<button class="sv-queue-row${i === q.idx ? ' is-current' : ''}" type="button"
-            data-svq-action="jump" data-svq-idx="${i}">
-            <span class="sv-queue-num">${i + 1}</span>
-            <span class="sv-queue-title">${escapeHtml(title)}</span>
-            <span class="sv-queue-meta">${metaIcon} ${escapeHtml(metaText)}</span>
-          </button>`;
-        }).join('')}
-      </div>
-    </div>`;
-}
-
-/** キューセクション内クリックを処理。処理した場合 true を返す */
-function _svHandleQueueClick(e) {
-  const btn = e.target.closest('[data-svq-action]');
-  if (!btn || !_svListQueue) return false;
-  if (btn.dataset.svqAction === 'jump') {
-    const i = parseInt(btn.dataset.svqIdx, 10);
-    if (!Number.isNaN(i) && i !== _svListQueue.idx) _svListQueueOpen(i);
-    return true;
-  }
-  if (btn.dataset.svqAction === 'repeat') {
-    _svListQueue.repeat = !_svListQueue.repeat;
-    try { localStorage.setItem('kanauListRepeat', _svListQueue.repeat ? '1' : '0'); } catch (_) {}
-    btn.classList.toggle('is-on', _svListQueue.repeat);
-    btn.setAttribute('aria-pressed', String(_svListQueue.repeat));
-    return true;
-  }
-  if (btn.dataset.svqAction === 'toggle') {
-    _svListQueue.collapsed = !_svListQueue.collapsed;
-    try { localStorage.setItem(SV_QUEUE_COLLAPSED_KEY, _svListQueue.collapsed ? '1' : '0'); } catch (_) {}
-    const section = btn.closest('.sv-queue-section');
-    if (section) section.outerHTML = _svQueueSectionHtml();
-    _svQueueAfterRender($('#sv-below-player'));
-    return true;
-  }
-  return false;
-}
-
-/** キュー描画後の後処理: 現在の行をリスト内スクロールで中央へ（ページはスクロールさせない） */
-function _svQueueAfterRender(el) {
-  if (_svListQueue?.collapsed) return;
-  const listEl = el?.querySelector?.('.sv-queue-list');
-  const cur = listEl?.querySelector('.sv-queue-row.is-current');
-  if (listEl && cur) listEl.scrollTop = Math.max(0, cur.offsetTop - listEl.clientHeight / 2);
-}
+const _svQueue = createListQueue({
+  openStreamViewer: (stream, resumeAt) => openStreamViewer(stream, resumeAt),
+});
+export const playMyListInViewer = (list) => _svQueue.playMyList(list);
+export const openMusicQueueInViewer = (videos, idx, resumeAt) => _svQueue.openMusicQueue(videos, idx, resumeAt);
 
 /** idx から step 方向へ、再生できる(非公開でない)いちばん近い配信を返す */
 function _svPlayableNeighbor(streams, idx, step) {
@@ -1006,12 +874,7 @@ function _svHandleEnded(viewer) {
     return;
   }
   // マイリストキュー再生中 → 次のアイテムへ（リピート ON なら末尾から先頭へ）
-  if (_svListQueue?.items?.length) {
-    const q = _svListQueue;
-    if (q.idx < q.items.length - 1) _svListQueueOpen(q.idx + 1);
-    else if (q.repeat) _svListQueueOpen(0);
-    return;
-  }
+  if (_svQueue.advance()) return;
   if (!_svAutoPlay) return;
   const stream = viewer._currentStream;
   if (stream?.isMv) _svPlayNextMv(stream);
@@ -1041,21 +904,29 @@ function _svStartEndedWatch(gen, viewer) {
       } else if (st === window.YT?.PlayerState?.PLAYING) {
         seenEnded = false;
       }
-      // 現在再生中の曲インデックスを更新
-      const curTime = _svPlayer.getCurrentTime?.() ?? 0;
-      const stream = viewer._currentStream;
-      if (stream?.songs?.length) {
-        const ts = _svLoadTs(stream);
-        let found = -1;
-        for (let i = 0; i < stream.songs.length; i++) {
-          if (ts[i] != null && curTime >= ts[i]) found = i;
-        }
-        if (found !== _svCurSongIdx) {
-          _svCurSongIdx = found;
-          _svHighlightCurrentSong(found);
-        }
-      }
     } catch (_) {}
+  }, 700);
+}
+
+let _svSongWatchInterval = null;
+
+/** 再生位置を見張り、いま歌っている曲をセトリで目立たせる。ビューワーを閉じるか別の動画を開くまで続ける */
+function _svStartSongWatch(gen, viewer, stream) {
+  clearInterval(_svSongWatchInterval);
+  _svCurSongIdx = -1;
+  _svSongWatchInterval = setInterval(() => {
+    if (gen !== _svGen || viewer.hidden) {
+      clearInterval(_svSongWatchInterval);
+      return;
+    }
+    if (!_svPlayer) return; // ミニ化中はセトリが見えない。復帰したら続きから追う
+    let seconds;
+    try { seconds = _svPlayer.getCurrentTime?.(); } catch (_) {}
+    if (!Number.isFinite(seconds)) return;
+    const found = currentSongIndex(songStartTimes(stream.songs, _svCommunityTs, _svLoadTs(stream)), seconds);
+    if (found === _svCurSongIdx) return;
+    _svCurSongIdx = found;
+    _svHighlightCurrentSong(found);
   }, 700);
 }
 
@@ -1221,7 +1092,7 @@ function _svRenderBelowPlayer(stream) {
 
   el.innerHTML = `
     <div class="sv-bp-wrap">
-      ${_svQueueSectionHtml()}
+      ${_svQueue.sectionHtml()}
 
       <!-- 操作 + 前後ナビ -->
       <div class="sv-bp-section sv-bp-section--nav">
@@ -1287,7 +1158,7 @@ function _svRenderBelowPlayer(stream) {
   };
 
   el.onclick = (e) => {
-    if (_svHandleQueueClick(e)) return;
+    if (_svQueue.handleClick(e)) return;
     const btn = e.target.closest('[data-bp-action]');
     if (!btn) return;
     const action = btn.dataset.bpAction;
@@ -1308,7 +1179,7 @@ function _svRenderBelowPlayer(stream) {
     }
   };
 
-  _svQueueAfterRender(el);
+  _svQueue.afterRender(el);
   try {
     const isPlaying = (_svPlayer || _miniPlayer)?.getPlayerState?.() === window.YT?.PlayerState?.PLAYING;
     _svUpdatePlayToggle(isPlaying);
@@ -1385,14 +1256,14 @@ async function _svRenderBelowPlayerMv(stream) {
   const mvKey = curVidObj ? 'mv:' + curVidObj.id : '';
   const mvSaved = mvKey ? _svIsSavedInAnyPlaylist(mvKey) : false;
   // キュー再生中はキューの前後を優先
-  const q = _svListQueue;
+  const q = _svQueue.current;
   const qActive = !!q?.items?.length;
   const canPrev = (qActive && q.idx > 0) || !!prevVideo;
   const canNext = (qActive && q.idx < q.items.length - 1) || !!nextVideo;
 
   el.innerHTML = `
     <div class="sv-bp-wrap">
-      ${_svQueueSectionHtml()}
+      ${_svQueue.sectionHtml()}
       <!-- 操作（歌枠ビューワーと同じ: 前へ / 再生停止 / 次へ / 連続再生 / リピート / 栞）-->
       <div class="sv-bp-section sv-bp-section--nav">
         <div class="sv-bp-control-bar">
@@ -1482,7 +1353,7 @@ async function _svRenderBelowPlayerMv(stream) {
   };
 
   el.onclick = (e) => {
-    if (_svHandleQueueClick(e)) return;
+    if (_svQueue.handleClick(e)) return;
     const btn = e.target.closest('[data-mv-action]');
     if (!btn) return;
     const action = btn.dataset.mvAction;
@@ -1499,17 +1370,17 @@ async function _svRenderBelowPlayerMv(stream) {
     } else if (action === 'toggle-play') {
       _svTogglePlayback();
     } else if (action === 'mv-prev') {
-      if (qActive && q.idx > 0) _svListQueueOpen(q.idx - 1);
+      if (qActive && q.idx > 0) _svQueue.openAt(q.idx - 1);
       else _svPlayPrevMv(stream);
     } else if (action === 'mv-next') {
-      if (qActive && q.idx < q.items.length - 1) _svListQueueOpen(q.idx + 1);
+      if (qActive && q.idx < q.items.length - 1) _svQueue.openAt(q.idx + 1);
       else _svPlayNextMv(stream);
     } else if (action === 'bookmark-mv') {
       _svOpenPlaylistModal(btn.dataset.mvKey, stream.title || '動画', btn);
     }
   };
 
-  _svQueueAfterRender(el);
+  _svQueue.afterRender(el);
   try {
     const isPlaying = (_svPlayer || _miniPlayer)?.getPlayerState?.() === window.YT?.PlayerState?.PLAYING;
     _svUpdatePlayToggle(isPlaying);
@@ -1736,7 +1607,7 @@ export function openStreamViewer(stream, resumeAt = 0) {
   _svStopEndedWatch();
 
   // キュー外から動画を開いた場合はマイリストキューを解除
-  if (!_svQueueNavigating) _svListQueue = null;
+  _svQueue.releaseUnlessNavigating();
 
   // 退避中で同じ動画 → そのまま復帰（リロードなし）
   const curViewer = $('#stream-viewer');
@@ -1822,6 +1693,7 @@ export function openStreamViewer(stream, resumeAt = 0) {
     if (sideRelated) sideRelated.innerHTML = '';
     _svRenderBelowPlayerMv(stream);
   } else {
+    _svStartSongWatch(gen, viewer, stream);
     const ts = _svLoadTs(stream);
     _svRefreshSetlist($('#sv-setlist'), stream.songs, ts, _svCurSongIdx);
     _svLoadCommunityTs(stream);
