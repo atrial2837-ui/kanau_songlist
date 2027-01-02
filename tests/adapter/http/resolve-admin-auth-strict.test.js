@@ -10,8 +10,14 @@ describe('resolveAdminAuthStrict', () => {
     assert.equal(resolveAdminAuthStrict('1'), true);
   });
 
-  it('未設定 / false / 0 で非 strict', () => {
-    assert.equal(resolveAdminAuthStrict(undefined), false);
+  it('未設定 / 空文字 / 不明な値は安全側で strict', () => {
+    assert.equal(resolveAdminAuthStrict(undefined), true);
+    assert.equal(resolveAdminAuthStrict(null), true);
+    assert.equal(resolveAdminAuthStrict(''), true);
+    assert.equal(resolveAdminAuthStrict('yes'), true);
+  });
+
+  it('false / 0 を明示した場合のみ非 strict', () => {
     assert.equal(resolveAdminAuthStrict(false), false);
     assert.equal(resolveAdminAuthStrict('false'), false);
     assert.equal(resolveAdminAuthStrict('0'), false);

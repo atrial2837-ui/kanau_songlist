@@ -40,7 +40,7 @@ import { NotFoundError } from '../../domain/error/not-found-error.js';
  * @property {string} [pathPrefix=''] - ルート prefix ('' = CF, '/api' = admin-server)
  * @property {(ctx: RouteContext) => AdminDeps} getDeps
  * @property {(env: object) => string|null|undefined} getAdminToken
- * @property {boolean} [authStrict=false]
+ * @property {boolean} [authStrict=true]
  * @property {(ctx: RouteContext) => Promise<Response>|Response} staticDataHandler
  * @property {boolean} [includeIndexPage=false]
  * @property {() => string} [renderIndexPage]
@@ -57,7 +57,7 @@ export function buildAdminRouter(options) {
     pathPrefix = '',
     getDeps,
     getAdminToken,
-    authStrict = false,
+    authStrict = true,
     staticDataHandler,
     includeIndexPage = false,
     renderIndexPage,

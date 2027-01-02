@@ -148,4 +148,20 @@ describe('buildAdminRouter', () => {
     assert.equal(body.ok, true);
     assert.equal(body.db, true);
   });
+
+  it('authStrict 未指定は strict=true がデフォルトで、ADMIN_TOKEN 未設定なら 401', async () => {
+    const router = buildAdminRouter({
+      pathPrefix: '/api',
+      getDeps: () => ({}),
+      getAdminToken: () => undefined,
+      staticDataHandler: async () => jsonResponse({ ok: true }),
+    });
+
+    const response = await router.dispatch(
+      new Request('http://localhost/api/health', { method: 'GET' }),
+      {},
+    );
+    assert.equal(response.status, 401);
+    assert.equal((await response.json()).error, 'ADMIN_TOKEN is not configured');
+  });
 });
