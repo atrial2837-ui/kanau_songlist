@@ -93,13 +93,9 @@ APIエンドポイント。サーバーサイドの処理。
 
 D1（Cloudflareのデータベース）用のSQLファイル。
 
-### `supabase/` - Supabase
-
-Supabase用のスキーマ・SQLファイル。
-
 ### `SoT/` - Source of Truth
 
-プロジェクトの設計ドキュメント。
+プロジェクトの設計ドキュメント。**ローカル専用で git 管理外**（コミットしない）。
 
 | ファイル | 内容 |
 |---------|------|
@@ -115,6 +111,18 @@ Supabase用のスキーマ・SQLファイル。
 ### `tools/` - ユーティリティスクリプト
 
 開発・運用補助用のスクリプト（データ生成、インポート等）。
+
+### `scripts/` - ビルド・検証スクリプト
+
+ビルド、スモークテスト、層境界チェック、D1マイグレーション管理等。
+
+### `d1/migrations/` - D1マイグレーション
+
+連番のSQLファイル（`0000_snake_case.sql`）。既存ファイルは変更・再実行しない。
+
+### `docs/data/`・`docs/song/`・`docs/sitemap.xml`
+
+GitHub Actions が生成する。手で編集しない。
 
 ### `.github/workflows/` - GitHub Actions
 
