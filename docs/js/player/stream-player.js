@@ -6,6 +6,8 @@ import { $, $$, escapeHtml, fmtDate, streamKey, youtubeThumb, youtubeThumbTiny, 
 import { readUrlState, writeUrlState } from '../url-state.js';
 import { icon } from '../icons.js';
 import { _matchSongIdx, _normForMatch, _parseTs, _parseTsCommentLine } from './timestamps/parser.js';
+import { fmtTs as _fmtTs, loadTs as _svLoadTs, saveTs as _svSaveTs, renderSongRow, createTimestampModals } from './timestamp-ui.js';
+import { createShareModal } from './share-modal.js';
 
 // ─── playerMode 状態機械 ─────────────────────────────────────────────────────
 // 再生サブシステムの表示状態を activeTab(URLルート)から分離して一元管理する。
@@ -397,134 +399,6 @@ function _svShareUrl() {
   return { url: _svBuildShareUrl(id, t), title: stream.title || '' };
 }
 
-// ─── 共有モーダル ────────────────────────────────────────────────────────────
-
-function _svInitShareModal() {
-  if ($('#sv-share-modal')) return;
-  const modal = document.createElement('div');
-  modal.id = 'sv-share-modal';
-  modal.hidden = true;
-  modal.innerHTML = `
-    <div class="sv-share-backdrop"></div>
-    <div class="sv-share-dialog" role="dialog" aria-modal="true" aria-label="動画を共有">
-      <div class="sv-share-head">
-        <span class="sv-share-head-icon">${icon('heart')}</span>
-        <span class="sv-share-head-title">この歌枠をおすそわけ</span>
-        <button class="sv-share-close" id="sv-share-close" type="button" aria-label="閉じる">${icon('close')}</button>
-      </div>
-      <div class="sv-share-charm" aria-hidden="true">
-        <span></span><span></span><span></span>
-      </div>
-      <div class="sv-share-video">
-        <span class="sv-share-video-icon">${icon('music')}</span>
-        <span class="sv-share-video-title" id="sv-share-video-title"></span>
-      </div>
-      <label class="sv-share-ts" id="sv-share-ts-row">
-        <input type="checkbox" id="sv-share-ts-check">
-        <span class="sv-share-ts-toggle" aria-hidden="true"></span>
-        <span class="sv-share-ts-text"><strong id="sv-share-ts-label">0:00</strong> から聴いてもらう</span>
-      </label>
-      <div class="sv-share-url-row">
-        <input class="sv-share-url" id="sv-share-url" type="text" readonly aria-label="共有リンク">
-        <button class="sv-share-copy" id="sv-share-copy" type="button">リンクをコピー</button>
-      </div>
-      <div class="sv-share-sns">
-        <a class="sv-share-sns-btn sv-share-x" id="sv-share-x" href="#" target="_blank" rel="noopener">Xにのせる</a>
-        <a class="sv-share-sns-btn sv-share-line" id="sv-share-line" href="#" target="_blank" rel="noopener">LINEで送る</a>
-        <button class="sv-share-sns-btn sv-share-native" id="sv-share-native" type="button" hidden>ほかにも共有</button>
-      </div>
-      <div class="sv-share-foot">好きなところから、そっと届けられます</div>
-    </div>`;
-  document.body.appendChild(modal);
-
-  const close = () => { modal.hidden = true; };
-  modal.querySelector('.sv-share-backdrop').addEventListener('click', close);
-  $('#sv-share-close').addEventListener('click', close);
-  // Esc は capture で先取りし、ビューワー側の Esc 処理（閉じる）を抑止する
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !modal.hidden) {
-      e.preventDefault();
-      e.stopPropagation();
-      close();
-    }
-  }, { capture: true });
-
-  const rebuild = () => {
-    const st = modal._shareState;
-    if (!st) return;
-    const useT = $('#sv-share-ts-check')?.checked && st.t > 0;
-    const url = _svBuildShareUrl(st.id, st.t, { includeTime: useT });
-    const input = $('#sv-share-url');
-    if (input) input.value = url;
-    const text = st.title ? `${st.title}` : '夢川かなう 歌唱データベース';
-    const x = $('#sv-share-x');
-    if (x) x.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
-    const line = $('#sv-share-line');
-    if (line) line.href = `https://line.me/R/share?text=${encodeURIComponent(`${text}\n${url}`)}`;
-    return url;
-  };
-  $('#sv-share-ts-check').addEventListener('change', rebuild);
-  modal._rebuild = rebuild;
-
-  $('#sv-share-url').addEventListener('focus', (e) => e.target.select());
-
-  $('#sv-share-copy').addEventListener('click', async () => {
-    const url = $('#sv-share-url')?.value;
-    if (!url) return;
-    let ok = false;
-    try { await navigator.clipboard.writeText(url); ok = true; }
-    catch (_) {
-      try {
-        const input = $('#sv-share-url');
-        input.select();
-        ok = document.execCommand('copy');
-      } catch (_) {}
-    }
-    const btn = $('#sv-share-copy');
-    if (btn) {
-      btn.textContent = ok ? 'コピーできました' : 'コピーできません';
-      btn.classList.add('copied');
-      setTimeout(() => { btn.textContent = 'リンクをコピー'; btn.classList.remove('copied'); }, 1600);
-    }
-  });
-
-  const nativeBtn = $('#sv-share-native');
-  if (navigator.share && nativeBtn) {
-    nativeBtn.hidden = false;
-    nativeBtn.addEventListener('click', async () => {
-      const st = modal._shareState;
-      const url = $('#sv-share-url')?.value;
-      if (!url) return;
-      try { await navigator.share({ title: st?.title || '', url }); } catch (_) {}
-    });
-  }
-}
-
-/** 共有モーダルを開く */
-function _svOpenShareModal() {
-  const viewer = $('#stream-viewer');
-  const stream = viewer?._currentStream;
-  if (!stream?.url) return;
-  const id = youtubeVideoId(stream.url);
-  if (!id) return;
-  _svInitShareModal();
-  const modal = $('#sv-share-modal');
-  const t = _svCurrentTime(readUrlState().t);
-  modal._shareState = { id, t, title: stream.title || '' };
-
-  const titleEl = $('#sv-share-video-title');
-  if (titleEl) titleEl.textContent = stream.title || '(タイトルなし)';
-  const tsRow = $('#sv-share-ts-row');
-  const tsCheck = $('#sv-share-ts-check');
-  const tsLabel = $('#sv-share-ts-label');
-  if (tsRow) tsRow.hidden = t <= 5;
-  if (tsCheck) tsCheck.checked = t > 5;
-  if (tsLabel) tsLabel.textContent = _fmtTs(t);
-
-  modal._rebuild?.();
-  modal.hidden = false;
-}
-
 // モジュール読み込み時に共有プレイリストパラメータを退避（URL 正規化で消える前に）
 const _sharedPlParam = new URLSearchParams(location.search).get('pl');
 
@@ -835,6 +709,20 @@ let _pendingTabOptions = {};  // activateTab → closeStreamViewer → hidePlaye
 /** @type {Object<number, Array<{timeSeconds: number, note: string|null}>>} */
 let _svCommunityTs = {};      // songIndex → 承認済みコミュニティタイムスタンプ
 
+const {
+  showProposeModal: _svShowProposeModal,
+  showBulkProposeModal: _svShowBulkProposeModal,
+  updateBulkBtn: _svUpdateBulkBtn,
+} = createTimestampModals({
+  getCurrentTime: () => _svPlayer?.getCurrentTime?.() ?? 0,
+  getCommunityTs: () => _svCommunityTs,
+});
+
+const _svShareModal = createShareModal({
+  getCurrentTime: (fallback) => _svCurrentTime(fallback),
+});
+function _svOpenShareModal() { _svShareModal.open(); }
+
 const _svCommunityTsCache = new Map();
 
 let _svAutoPlay = false;      // 連続再生フラグ
@@ -885,77 +773,7 @@ function enterStreamFullscreen() {
   if (fsBtn) fsBtn.setAttribute('aria-pressed', 'true');
 }
 
-function _fmtTs(sec) {
-  const s = Math.floor(sec);
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const ss = s % 60;
-  return h > 0
-    ? `${h}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}`
-    : `${m}:${String(ss).padStart(2, '0')}`;
-}
-
-function _svTsKey(stream) {
-  return `kanau-ts-${stream.channel || ''}-${stream.index || ''}`;
-}
-
-function _svLoadTs(stream) {
-  try { return JSON.parse(localStorage.getItem(_svTsKey(stream)) || 'null') || {}; }
-  catch (_) { return {}; }
-}
-
-function _svSaveTs(stream, ts) {
-  try { localStorage.setItem(_svTsKey(stream), JSON.stringify(ts)); }
-  catch (_) { /* quota */ }
-}
-
 let _svCurSongIdx = -1; // 現在再生中の曲インデックス
-
-function _svSongRow(song, i, ts, currentIdx) {
-  const isCurrent = i === currentIdx;
-  const time = ts[i];                          // 自分のメモ（localStorage）
-  // 承認済み（固定コメントの集計・管理者の打刻）。
-  // API 応答を待つ間も出せるよう、streams.json に埋め込んだ t を初期値に使う。
-  const ctsItems = _svCommunityTs[i]
-    || (song.t != null ? [{ timeSeconds: song.t, note: null }] : []);
-  const primary = ctsItems[0] || null;
-
-  // 行の先頭には「この曲の頭」を1つだけ出す。承認済みがあればそれを、
-  // 無ければ自分のメモを使う。どちらも無ければ位置だけ確保して桁を揃える。
-  let leadBadge;
-  if (primary) {
-    leadBadge = `<button class="sv-cts-main" data-idx="${i}" data-action="cts-seek" data-cts-seconds="${primary.timeSeconds}" title="この曲の頭（${escapeHtml(_fmtTs(primary.timeSeconds))}）へ移動">${escapeHtml(_fmtTs(primary.timeSeconds))}</button>`;
-  } else if (time != null) {
-    leadBadge = `<button class="sv-ts-badge" data-idx="${i}" data-action="seek" title="自分のメモ（${escapeHtml(_fmtTs(time))}）へ移動">${escapeHtml(_fmtTs(time))}</button>`;
-  } else {
-    leadBadge = '<span class="sv-cts-main is-empty" aria-hidden="true">–</span>';
-  }
-
-  // 自分のメモと承認済みが両方あるときだけ、メモを控えめに併記する
-  const memoChip = (primary && time != null)
-    ? `<button class="sv-ts-badge is-memo" data-idx="${i}" data-action="seek" title="自分のメモ（${escapeHtml(_fmtTs(time))}）へ移動">${escapeHtml(_fmtTs(time))}</button>`
-    : '';
-  const delBtn = time != null
-    ? `<button class="sv-ts-del" data-idx="${i}" data-action="del-ts" aria-label="自分のメモを削除">${icon('close')}</button>`
-    : '';
-
-  // 2件目以降の承認済みは予備扱い。通常は無いので、あるときだけ2行目を出す
-  const extras = ctsItems.slice(1).map(ct =>
-    `<button class="sv-cts-badge" data-idx="${i}" data-action="cts-seek" data-cts-seconds="${ct.timeSeconds}" title="別候補: ${escapeHtml(_fmtTs(ct.timeSeconds))}">${escapeHtml(_fmtTs(ct.timeSeconds))}</button>`
-  ).join('');
-  const extraRow = extras ? `<div class="sv-cts-row">${extras}</div>` : '';
-
-  return `<div class="sv-song${isCurrent ? ' is-current' : ''}" data-idx="${i}">
-    <span class="sv-song-num">${i + 1}</span>
-    <div class="sv-song-lead">${leadBadge}</div>
-    <div class="sv-song-info">
-      <span class="sv-song-title" title="${escapeHtml(song.title)}">${escapeHtml(song.title)}</span>
-      <span class="sv-song-artist" title="${escapeHtml(song.artist)}">${escapeHtml(song.artist)}</span>
-    </div>
-    <div class="sv-song-actions">${memoChip}${delBtn}<button class="sv-ts-set" data-idx="${i}" data-action="set-ts" title="現在の再生時刻を自分用にメモする">${icon('time')}</button><button class="sv-cts-propose" data-idx="${i}" data-action="cts-propose" type="button" title="この曲の正しい開始時刻を提案する" aria-label="開始時刻を提案">${icon('plus')}</button></div>
-    ${extraRow}
-  </div>`;
-}
 
 /**
  * 特定の配信枠の承認済みコミュニティタイムスタンプを取得し _svCommunityTs に格納する。
@@ -1000,261 +818,7 @@ async function _svLoadCommunityTs(stream) {
  * @param {number} songIdx
  * @param {string} songTitle
  */
-function _svShowProposeModal(stream, songIdx, songTitle) {
-  // 既存モーダルがあれば除去
-  $('#sv-cts-modal')?.remove();
-
-  const currentTime = _svPlayer?.getCurrentTime?.() ?? 0;
-  const defaultTime = _fmtTs(Math.floor(currentTime));
-
-  const modal = document.createElement('div');
-  modal.id = 'sv-cts-modal';
-  modal.className = 'sv-cts-modal-overlay';
-  modal.innerHTML = `
-    <div class="sv-cts-modal-box" role="dialog" aria-modal="true" aria-label="タイムスタンプを提案">
-      <div class="sv-cts-modal-head">
-        <span class="sv-cts-modal-title">タイムスタンプを提案</span>
-        <button class="sv-cts-modal-close" type="button" aria-label="閉じる">${icon('close')}</button>
-      </div>
-      <p class="sv-cts-modal-song">${escapeHtml(songTitle)}</p>
-      <label class="sv-cts-modal-label">
-        タイムスタンプ（MM:SS または H:MM:SS）
-        <input class="sv-cts-modal-input" id="sv-cts-ts-input" type="text" value="${escapeHtml(defaultTime)}" placeholder="0:00" autocomplete="off">
-      </label>
-      <label class="sv-cts-modal-label">
-        コメント（任意・200文字以内）
-        <input class="sv-cts-modal-input" id="sv-cts-note-input" type="text" maxlength="200" placeholder="">
-      </label>
-      <p class="sv-cts-modal-hint">提案は管理者の審査後に公開されます。</p>
-      <div class="sv-cts-modal-btns">
-        <button class="sv-cts-modal-submit" id="sv-cts-submit" type="button">提案する</button>
-        <button class="sv-cts-modal-cancel" type="button">キャンセル</button>
-      </div>
-      <p class="sv-cts-modal-status" id="sv-cts-status" hidden></p>
-    </div>
-  `;
-  document.body.appendChild(modal);
-
-  const close = () => modal.remove();
-  modal.querySelector('.sv-cts-modal-close').addEventListener('click', close);
-  modal.querySelector('.sv-cts-modal-cancel').addEventListener('click', close);
-  modal.addEventListener('click', e => { if (e.target === modal) close(); });
-
-  modal.querySelector('#sv-cts-submit').addEventListener('click', async () => {
-    const tsStr = modal.querySelector('#sv-cts-ts-input').value.trim();
-    const note  = modal.querySelector('#sv-cts-note-input').value.trim() || null;
-    const parsedSec = _parseTs(tsStr);
-    const statusEl = modal.querySelector('#sv-cts-status');
-    if (parsedSec === null) {
-      statusEl.textContent = 'タイムスタンプの形式が正しくありません（例: 1:23 または 1:23:45）';
-      statusEl.className = 'sv-cts-modal-status error';
-      statusEl.hidden = false;
-      return;
-    }
-    const submitBtn = modal.querySelector('#sv-cts-submit');
-    submitBtn.disabled = true;
-    submitBtn.textContent = '送信中…';
-    try {
-      const res = await submitCommunityTimestamp(stream.channel, stream.index, {
-        songIndex: songIdx,
-        timeSeconds: parsedSec,
-        submitterNote: note,
-      });
-      if (res.ok) {
-        statusEl.textContent = '提案を送信しました！審査後に公開されます。';
-        statusEl.className = 'sv-cts-modal-status success';
-        statusEl.hidden = false;
-        submitBtn.hidden = true;
-        modal.querySelector('.sv-cts-modal-cancel').textContent = '閉じる';
-      } else {
-        statusEl.textContent = `送信に失敗しました: ${res.error}`;
-        statusEl.className = 'sv-cts-modal-status error';
-        statusEl.hidden = false;
-        submitBtn.disabled = false;
-        submitBtn.textContent = '提案する';
-      }
-    } catch (err) {
-      statusEl.textContent = `送信に失敗しました: ${err.message}`;
-      statusEl.className = 'sv-cts-modal-status error';
-      statusEl.hidden = false;
-      submitBtn.disabled = false;
-      submitBtn.textContent = '提案する';
-    }
-  });
-
-  // フォーカス
-  setTimeout(() => modal.querySelector('#sv-cts-ts-input')?.focus(), 50);
-  document.addEventListener('keydown', function onEsc(e) {
-    if (e.key === 'Escape') { close(); document.removeEventListener('keydown', onEsc); }
-  });
-}
-
 // ─── Bulk community timestamp proposal ───────────────────────────────────────
-
-/** セトリ登録ボタンのテキスト・表示状態を更新する */
-function _svUpdateBulkBtn(stream) {
-  const btn = $('#sv-cts-bulk-btn');
-  if (!btn || !stream?.songs?.length) return;
-  const registeredCount = Object.keys(_svCommunityTs).length;
-  const allRegistered   = registeredCount >= stream.songs.length;
-  btn.textContent = allRegistered ? '修正申請' : 'セトリ登録';
-  btn.hidden = false;
-}
-
-/** 全曲まとめてタイムスタンプを申請するモーダルを表示する */
-function _svShowBulkProposeModal(stream) {
-  $('#sv-bulk-modal')?.remove();
-
-  const localTs = _svLoadTs(stream); // 一括入力で保存済みのタイムスタンプ
-  const registeredCount = Object.keys(_svCommunityTs).length;
-  const allRegistered   = registeredCount >= stream.songs.length;
-  const isRevise = allRegistered;
-
-  const rows = stream.songs.map((song, idx) => {
-    const localVal = localTs[idx] != null ? _fmtTs(localTs[idx]) : '';
-    const communityVal = _svCommunityTs[idx]?.[0]?.timeSeconds != null
-      ? _fmtTs(_svCommunityTs[idx][0].timeSeconds) : '';
-    const prefill = localVal || communityVal;
-    return `
-      <div class="sv-bulk-row" data-idx="${idx}">
-        <span class="sv-bulk-num">${idx + 1}</span>
-        <span class="sv-bulk-title" title="${escapeHtml(song.title)}">${escapeHtml(song.title)}</span>
-        <input class="sv-bulk-ts-input" type="text" value="${escapeHtml(prefill)}"
-          placeholder="0:00" autocomplete="off" data-bulk-ts-idx="${idx}">
-        <button class="sv-bulk-ts-now" type="button" title="現在時刻を入力" data-bulk-now="${idx}">${icon('time')}</button>
-      </div>`;
-  }).join('');
-
-  const modal = document.createElement('div');
-  modal.id = 'sv-bulk-modal';
-  modal.className = 'sv-cts-modal-overlay';
-  modal.innerHTML = `
-    <div class="sv-cts-modal-box sv-bulk-modal-box" role="dialog" aria-modal="true"
-      aria-label="${isRevise ? '修正申請' : 'セトリ登録'}">
-      <div class="sv-cts-modal-head">
-        <span class="sv-cts-modal-title">${isRevise ? '修正申請' : 'セトリ登録'}</span>
-        <button class="sv-cts-modal-close" type="button" aria-label="閉じる">${icon('close')}</button>
-      </div>
-      <details class="sv-paste-area">
-        <summary class="sv-paste-summary">配信コメントから一括入力</summary>
-        <textarea class="sv-paste-textarea" placeholder="配信のタイムスタンプコメントを貼り付け&#10;例: 23:16　微かなカオリ / Perfume　27:58"></textarea>
-        <div class="sv-paste-btns">
-          <button class="sv-paste-apply btn ghost" type="button">解析して入力</button>
-          <span class="sv-paste-result" hidden></span>
-        </div>
-      </details>
-      <p class="sv-bulk-hint">タイムスタンプを入力して一括申請できます。空欄の曲はスキップされます。</p>
-      <div class="sv-bulk-rows">${rows}</div>
-      <label class="sv-cts-modal-label" style="margin-top:10px">
-        共通コメント（任意・200文字以内）
-        <input class="sv-cts-modal-input" id="sv-bulk-note" type="text" maxlength="200" placeholder="">
-      </label>
-      <p class="sv-cts-modal-hint">提案は管理者の審査後に公開されます。</p>
-      <div class="sv-cts-modal-btns">
-        <button class="sv-cts-modal-submit" id="sv-bulk-submit" type="button">一括申請する</button>
-        <button class="sv-cts-modal-cancel" type="button">キャンセル</button>
-      </div>
-      <p class="sv-cts-modal-status" id="sv-bulk-status" hidden></p>
-    </div>
-  `;
-  document.body.appendChild(modal);
-
-  const close = () => modal.remove();
-  modal.querySelector('.sv-cts-modal-close').addEventListener('click', close);
-  modal.querySelector('.sv-cts-modal-cancel').addEventListener('click', close);
-  modal.addEventListener('click', e => { if (e.target === modal) close(); });
-
-  // 配信コメント貼り付け → タイムスタンプ一括入力
-  modal.querySelector('.sv-paste-apply').addEventListener('click', () => {
-    const text = modal.querySelector('.sv-paste-textarea')?.value || '';
-    const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-    let matched = 0;
-    for (const line of lines) {
-      const parsed = _parseTsCommentLine(line);
-      if (!parsed) continue;
-      const idx = _matchSongIdx(parsed.title, parsed.artist, stream.songs);
-      if (idx >= 0) {
-        const input = modal.querySelector(`[data-bulk-ts-idx="${idx}"]`);
-        if (input) { input.value = parsed.start; matched++; }
-      }
-    }
-    const result = modal.querySelector('.sv-paste-result');
-    if (result) {
-      result.textContent = matched > 0
-        ? `${lines.length}行を解析 → ${matched}曲に入力しました`
-        : '一致する曲が見つかりませんでした';
-      result.hidden = false;
-    }
-  });
-
-  // ⏱ ボタン：現在時刻を入力欄にセット
-  modal.querySelector('.sv-bulk-rows').addEventListener('click', e => {
-    const btn = e.target.closest('[data-bulk-now]');
-    if (!btn) return;
-    const idx = parseInt(btn.dataset.bulkNow, 10);
-    const time = _svPlayer?.getCurrentTime?.();
-    if (time != null) {
-      const input = modal.querySelector(`[data-bulk-ts-idx="${idx}"]`);
-      if (input) input.value = _fmtTs(Math.floor(time));
-    }
-  });
-
-  modal.querySelector('#sv-bulk-submit').addEventListener('click', async () => {
-    const note = modal.querySelector('#sv-bulk-note').value.trim() || null;
-    const statusEl = modal.querySelector('#sv-bulk-status');
-    const submitBtn = modal.querySelector('#sv-bulk-submit');
-
-    // 入力値を収集
-    const entries = [];
-    modal.querySelectorAll('[data-bulk-ts-idx]').forEach(input => {
-      const idx = parseInt(input.dataset.bulkTsIdx, 10);
-      const sec = _parseTs(input.value.trim());
-      if (sec !== null) entries.push({ songIndex: idx, timeSeconds: sec });
-    });
-
-    if (!entries.length) {
-      statusEl.textContent = 'タイムスタンプが1つも入力されていません';
-      statusEl.className = 'sv-cts-modal-status error';
-      statusEl.hidden = false;
-      return;
-    }
-
-    submitBtn.disabled = true;
-    submitBtn.textContent = `申請中… (0/${entries.length})`;
-    statusEl.hidden = true;
-
-    let succeeded = 0;
-    let failed = 0;
-    await Promise.all(entries.map(async entry => {
-      try {
-        const res = await submitCommunityTimestamp(stream.channel, stream.index, {
-          songIndex: entry.songIndex,
-          timeSeconds: entry.timeSeconds,
-          submitterNote: note,
-        });
-        if (res.ok) succeeded++; else failed++;
-      } catch (_) { failed++; }
-      submitBtn.textContent = `申請中… (${succeeded + failed}/${entries.length})`;
-    }));
-
-    if (failed === 0) {
-      statusEl.textContent = `${succeeded}曲分のタイムスタンプを申請しました！審査後に公開されます。`;
-      statusEl.className = 'sv-cts-modal-status success';
-      submitBtn.hidden = true;
-      modal.querySelector('.sv-cts-modal-cancel').textContent = '閉じる';
-    } else {
-      statusEl.textContent = `${succeeded}件成功 / ${failed}件失敗。失敗分を再試行してください。`;
-      statusEl.className = 'sv-cts-modal-status error';
-      submitBtn.disabled = false;
-      submitBtn.textContent = '一括申請する';
-    }
-    statusEl.hidden = false;
-  });
-
-  document.addEventListener('keydown', function onEsc(e) {
-    if (e.key === 'Escape') { close(); document.removeEventListener('keydown', onEsc); }
-  });
-}
 
 // ─── マイリスト再生キュー（ビューワー内） ────────────────────────────────────
 // プレイリストの ▶ から起動し、配信・動画を混在キューとして順に再生する。
@@ -1953,7 +1517,7 @@ async function _svRenderBelowPlayerMv(stream) {
 }
 
 function _svRefreshSetlist(setlistEl, songs, ts, currentIdx) {
-  setlistEl.innerHTML = songs.map((s, i) => _svSongRow(s, i, ts, currentIdx)).join('');
+  setlistEl.innerHTML = songs.map((s, i) => renderSongRow(s, i, ts, currentIdx, _svCommunityTs)).join('');
 }
 
 export function initStreamViewer() {
