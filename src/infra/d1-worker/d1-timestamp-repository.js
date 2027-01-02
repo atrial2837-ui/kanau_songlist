@@ -59,6 +59,7 @@ export class D1TimestampRepository {
    * 投稿→承認の2手を踏まず、最初から approved で入れる。
    * 打ち直しに対応するため、既存の承認済み行は先に消す。
    * pending / rejected の投稿には触れない（ユーザー投稿の履歴を残すため）。
+   * 消した後に登録が失敗して時刻が無くなることがないよう、batch でまとめて実行する。
    *
    * @param {string} channelCode
    * @param {number} streamIndex
@@ -68,26 +69,37 @@ export class D1TimestampRepository {
    * @returns {Promise<number>} 登録した件数
    */
   async replaceApproved(channelCode, streamIndex, items, reviewedAt, reviewerNote = null) {
-    await this.client.run(
-      `DELETE FROM community_timestamps
-       WHERE channel_code = ? AND stream_index = ? AND status = 'approved'`,
-      channelCode,
-      streamIndex,
-    );
-    for (const item of items) {
-      await this.client.run(
+    const { db } = this.client;
+    await db.batch([
+      db.prepare(
+        `DELETE FROM community_timestamps
+         WHERE channel_code = ? AND stream_index = ? AND status = 'approved'`,
+      ).bind(channelCode, streamIndex),
+      ...items.map((item) => db.prepare(
         `INSERT INTO community_timestamps
            (channel_code, stream_index, song_index, time_seconds, status, reviewed_at, reviewer_note)
          VALUES (?, ?, ?, ?, 'approved', ?, ?)`,
-        channelCode,
-        streamIndex,
-        item.songIndex,
-        item.timeSeconds,
-        reviewedAt,
-        reviewerNote,
-      );
-    }
+      ).bind(channelCode, streamIndex, item.songIndex, item.timeSeconds, reviewedAt, reviewerNote)),
+    ]);
     return items.length;
+  }
+
+  /**
+   * 枠番号の変更に合わせて、枠の時刻を新しい番号へ移す。
+   * 却下済みの履歴も同じ枠のものなので一緒に動かす。
+   *
+   * @param {string} channelCode
+   * @param {number} fromIndex
+   * @param {number} toIndex
+   * @returns {Promise<void>}
+   */
+  async moveStreamIndex(channelCode, fromIndex, toIndex) {
+    await this.client.run(
+      `UPDATE community_timestamps SET stream_index = ? WHERE channel_code = ? AND stream_index = ?`,
+      toIndex,
+      channelCode,
+      fromIndex,
+    );
   }
 
   /**

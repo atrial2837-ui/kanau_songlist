@@ -13,6 +13,7 @@
 
 import { ValidationError } from '../domain/error/validation-error.js';
 import { NotFoundError } from '../domain/error/not-found-error.js';
+import { runAtomically } from './run-atomically.js';
 
 /**
  * @typedef {object} MergeSongsDeps
@@ -62,36 +63,34 @@ export async function mergeSongs(deps, input) {
 
   const now = deps.clock.now().toISOString();
 
-  // 1. セトリ参照の付け替え (song_key_snapshot も付け替え先に更新)
-  const movedStreamSongs = await deps.streamSongs.updateSongId(sourceId, targetId, target.song_key);
+  // 書き込みの前に、必要な値をすべて読んでおく
+  const movedStreamSongs = (await deps.streamSongs.findAll())
+    .filter((row) => row.song_id === sourceId).length;
+  const sourceStats = (await deps.stats.findAll())
+    .filter((row) => row.song_id === sourceId && row.sing_count > 0);
+  const artistStillUsed = (await deps.songs.findAll())
+    .some((s) => s.id !== sourceId && s.artist_id === source.artist_id);
+  const deletedArtistId = source.artist_id != null && !artistStillUsed ? source.artist_id : null;
 
-  // 2. 統計の移譲: source を 0 に戻し、同数を target に加算して source 行を削除
-  const allStats = await deps.stats.findAll();
-  let movedStats = 0;
-  for (const row of allStats.filter((s) => s.song_id === sourceId)) {
-    const n = row.sing_count;
-    if (n > 0) {
-      await deps.stats.decrementBySongIds(Array(n).fill(sourceId), row.channel_id, now);
-      for (let i = 0; i < n; i++) {
-        await deps.stats.upsertIncrement(targetId, row.channel_id, now);
+  await runAtomically(deps, async (tx) => {
+    // 1. セトリ参照の付け替え (song_key_snapshot も付け替え先に更新)
+    await tx.streamSongs.updateSongId(sourceId, targetId, target.song_key);
+
+    // 2. 統計の移譲: 同数を target に加算して source 行を削除
+    for (const row of sourceStats) {
+      for (let i = 0; i < row.sing_count; i++) {
+        await tx.stats.upsertIncrement(targetId, row.channel_id, now);
       }
-      movedStats += n;
     }
-  }
-  await deps.stats.deleteBySongId(sourceId);
+    await tx.stats.deleteBySongId(sourceId);
 
-  // 3. 誤登録曲の削除
-  await deps.songs.deleteById(sourceId);
+    // 3. 誤登録曲の削除
+    await tx.songs.deleteById(sourceId);
 
-  // 4. 参照されなくなったアーティストの削除
-  let deletedArtistId = null;
-  if (source.artist_id != null) {
-    const remaining = await deps.songs.findAll();
-    if (!remaining.some((s) => s.artist_id === source.artist_id)) {
-      await deps.artists.deleteById(source.artist_id);
-      deletedArtistId = source.artist_id;
-    }
-  }
+    // 4. 参照されなくなったアーティストの削除
+    if (deletedArtistId != null) await tx.artists.deleteById(deletedArtistId);
+  });
 
+  const movedStats = sourceStats.reduce((sum, row) => sum + row.sing_count, 0);
   return { sourceSongId: sourceId, targetSongId: targetId, movedStreamSongs, movedStats, deletedArtistId };
 }
