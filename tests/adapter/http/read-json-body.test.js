@@ -77,4 +77,31 @@ describe('readJsonBody', () => {
     const result = await readJsonBody(req);
     assert.deepEqual(result, data);
   });
+
+  it('body が上限を超えると status=413 のエラーを投げる', async () => {
+    const req = makeRequest(JSON.stringify({ data: 'x'.repeat(100) }));
+    await assert.rejects(
+      () => readJsonBody(req, { maxBytes: 20 }),
+      (err) => err.status === 413,
+    );
+  });
+
+  it('Content-Length が上限を超える場合は読み出す前に 413 で拒否する', async () => {
+    const req = new Request('http://localhost/', {
+      method: 'POST',
+      headers: { 'content-length': '999999' },
+      body: '{}',
+    });
+    await assert.rejects(
+      () => readJsonBody(req, { maxBytes: 1024 }),
+      (err) => err.status === 413,
+    );
+  });
+
+  it('上限ちょうどの body はパースできる', async () => {
+    const body = '{"a":"bc"}';
+    const req = makeRequest(body);
+    const result = await readJsonBody(req, { maxBytes: body.length });
+    assert.deepEqual(result, { a: 'bc' });
+  });
 });
