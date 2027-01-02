@@ -115,7 +115,13 @@ test('開閉を繰り返してもプレイヤー・iframe がリークしない'
   for (let i = 1; i <= 3; i++) {
     await openViewer(page, stream);
     await waitForPlayerCount(page, i);
-    await page.click('#sv-close');
+    // 負荷が高いとクリックの瞬間に画面がずれて空振りすることがあるので、そのときだけ押し直す。
+    // ミニ化せずに閉じた場合は #sv-close が消えて押せないため、ここで失敗する
+    await expect(async () => {
+      const panel = page.locator('#yt-player-panel');
+      if (await panel.isHidden()) await page.click('#sv-close', { timeout: 2000 });
+      await expect(panel).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 15_000 });
     await page.click('#yt-player-close');
     await expect(page.locator('#yt-player-panel')).toBeHidden();
   }
