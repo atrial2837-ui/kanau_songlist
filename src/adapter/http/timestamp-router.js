@@ -12,6 +12,8 @@
 import { Router } from './router.js';
 import { jsonResponse } from './json-presenter.js';
 import { readJsonBody } from './read-json-body.js';
+import { enforcePublicRateLimit } from './rate-limit-guard.js';
+import { PUBLIC_POST_LIMITS } from '../../domain/policy/rate-limit.js';
 import { getApprovedTimestamps } from '../../usecase/timestamp/get-approved-timestamps.js';
 import { submitTimestamp } from '../../usecase/timestamp/submit-timestamp.js';
 
@@ -46,8 +48,10 @@ export function buildTimestampRouter({ getDeps }) {
     const channelCode = m[1];
     const streamIndex = Number(m[2]);
 
-    const body = (await readJsonBody(ctx.request)) || {};
     const deps = getDeps(ctx);
+    const limited = await enforcePublicRateLimit(ctx, deps, PUBLIC_POST_LIMITS.timestampSubmit);
+    if (limited) return limited;
+    const body = (await readJsonBody(ctx.request)) || {};
     const created = await submitTimestamp(deps, {
       channelCode,
       streamIndex,

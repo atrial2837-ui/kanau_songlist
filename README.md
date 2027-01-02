@@ -68,6 +68,10 @@ ADMIN_TOKEN
 
 KEY_REFERENCE_CSV_URL
 統合集計Spreadsheet URL
+
+RATE_LIMIT_SALT
+公開 POST API の回数制限で IP をハッシュ化するソルト（未設定時は ADMIN_TOKEN を使用）。
+IP の生値は保存しません。
 ```
 
 ## GitHub Actions設定

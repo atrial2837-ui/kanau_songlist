@@ -13,6 +13,7 @@ import {
   D1SongChannelStatsRepository,
   D1TimestampRepository,
   D1SongRequestRepository,
+  D1RateLimitStore,
 } from '../d1-worker/index.js';
 import { SystemClock } from '../clock/system-clock.js';
 import { FetchSpreadsheetGateway } from '../spreadsheet/fetch-spreadsheet-gateway.js';
@@ -36,6 +37,7 @@ export function createD1WorkerDeps(env) {
     stats: new D1SongChannelStatsRepository(client),
     timestamps: new D1TimestampRepository(client),
     songRequests: new D1SongRequestRepository(client),
+    rateLimits: new D1RateLimitStore(client),
     spreadsheet: new FetchSpreadsheetGateway(),
     clock,
   };

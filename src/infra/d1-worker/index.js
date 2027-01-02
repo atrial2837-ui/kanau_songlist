@@ -29,3 +29,4 @@ export { D1SongChannelStatsRepository } from './d1-song-channel-stats-repository
 export { D1ChannelRepository } from './d1-channel-repository.js';
 export { D1TimestampRepository } from './d1-timestamp-repository.js';
 export { D1SongRequestRepository } from './d1-song-request-repository.js';
+export { D1RateLimitStore } from './d1-rate-limit-store.js';

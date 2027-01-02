@@ -16,3 +16,4 @@ export { InMemoryChannelRepository } from './in-memory-channel-repository.js';
 export { InMemorySpreadsheetGateway } from './in-memory-spreadsheet-gateway.js';
 export { InMemoryGitHubActionsGateway } from './in-memory-github-actions-gateway.js';
 export { InMemorySetlistStore } from './in-memory-setlist-store.js';
+export { InMemoryRateLimitStore } from './in-memory-rate-limit-store.js';
