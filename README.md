@@ -60,11 +60,12 @@ GITHUB_STATIC_ENV
 production
 ```
 
-任意:
+環境変数:
 
 ```text
 ADMIN_TOKEN
-管理APIの追加トークン。Cloudflare Accessを使う場合も二重ロックとして使えます。
+管理APIの認証トークン。未設定の場合 /api/admin/* は 401 を返します（strict がデフォルト）。
+旧来の「未設定なら素通り」に戻す場合のみ ADMIN_AUTH_STRICT=false を指定します。
 
 KEY_REFERENCE_CSV_URL
 統合集計Spreadsheet URL
@@ -126,7 +127,7 @@ CLOUDFLARE_D1_DATABASE_ID_STG
 
 管理画面からSTGの静的データ生成を起動すると、`environment=staging` で `.github/workflows/update-static-data.yml` が実行され、STG D1から `docs/data/*.json` を生成して `cln_dp_tx` へpushします。
 
-ローカル管理サーバーからSTG D1を触る場合は、[admin-server/env.stg.example](admin-server/env.stg.example) を `admin-server/.env` にコピーし、STG用のD1 IDとAPI tokenを設定します。Production用 `.env` と同時に置きたい場合は、`.env` を切り替えてから `node admin-server\server.js` を起動してください。
+ローカルからSTG D1を触る場合は、`CLOUDFLARE_*` ではなく STG 用の D1 ID / API token を環境変数に設定して `node tools/generate_static_data.mjs` を実行します（ローカル管理サーバーは廃止済み）。
 
 ## Secretの運用
 
@@ -137,8 +138,8 @@ Secret keyをチャット、ログ、GitHubなどに出してしまった場合�
 フロントエンド、API、SQL、ツールを変更したときはGitHubへpushします。
 
 ```powershell
-git add docs functions supabase tools README.md
-git commit -m "Update Supabase operations"
+git add docs functions src scripts tests tools README.md AGENTS.md
+git commit -m "Update site"
 git push
 ```
 
@@ -177,23 +178,19 @@ https://サイトURL/admin.html
 
 キャッシュ時間は [functions/api/data.js](functions/api/data.js) の `CACHE_SECONDS` で調整できます。
 
-## ローカル/Tailscale管理画面
+## 管理画面
 
-Tailscale内だけで歌枠を追加するローカル管理画面は [admin-server](admin-server) にあります。
+管理画面はCloudflare Pages上の [docs/admin.html](docs/admin.html) を使います（旧ローカル管理サーバーは廃止済み）。
 
-```powershell
-node admin-server\server.js
-tailscale serve http://127.0.0.1:8788
+キーとジャンルはD1の `songs.display_key` / `songs.genre` に保存します。
+
+## SQL管理（D1マイグレーション）
+
+スキーマ変更は `d1/migrations/` に連番のSQLファイルとして追加します（次は `0011_*.sql`）。
+
+```text
+npm run db:status -- --remote    適用状況を確認
+npm run db:migrate -- --remote   未適用のマイグレーションを適用
 ```
 
-設定値は [admin-server/env.example](admin-server/env.example) をコピーして `.env` に保存します。Cloudflare API tokenはGitHubへcommitしません。
-
-スマホ単独運用はCloudflare Pages上の [docs/admin.html](docs/admin.html) を使います。ローカル管理画面は接続トラブル時の予備です。
-
-キーとジャンルはD1の `songs.display_key` / `songs.genre` に保存します。初回だけ [d1/add_song_metadata.sql](d1/add_song_metadata.sql) をD1 Consoleで実行してください。
-
-## SQL管理
-
-Supabaseの初期テーブル定義は [supabase/schema.sql](supabase/schema.sql) に保存しています。
-
-件数確認には [supabase/check_counts.sql](supabase/check_counts.sql) をSupabase SQL Editorで実行します。
+既存の 0001〜0010 は変更・再実行しません。`docs/data` / `docs/song` / `sitemap.xml` は GitHub Actions が生成するため手で編集しません。
