@@ -37,6 +37,9 @@ jobs:
       - name: Architecture boundaries
         run: npm run arch
 
+      - name: Typecheck (domain JSDoc)
+        run: npm run typecheck
+
       - name: Build bundles
         run: npm run build
 

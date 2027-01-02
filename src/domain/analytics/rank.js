@@ -27,6 +27,7 @@
  */
 export function withDenseRank(songs) {
   // Create sorted copy with rank property
+  /** @type {Array<T & { _originalIndex: number, rank?: number }>} */
   const sorted = songs
     .map((song, originalIndex) => ({ ...song, _originalIndex: originalIndex }))
     .sort((a, b) => b.count - a.count);
@@ -46,7 +47,9 @@ export function withDenseRank(songs) {
   });
 
   // Remove internal tracking property
-  return sorted.map(({ _originalIndex, ...rest }) => rest);
+  return /** @type {Array<T & { rank: number }>} */ (
+    sorted.map(({ _originalIndex, ...rest }) => rest)
+  );
 }
 
 /**
@@ -61,14 +64,16 @@ export function withDenseRank(songs) {
  * @returns {void}
  */
 export function assignRanksInPlace(songs) {
+  /** @type {Array<T & { rank?: number }>} */
+  const ranked = songs;
   // Sort the array in-place by count descending
-  songs.sort((a, b) => b.count - a.count);
+  ranked.sort((a, b) => b.count - a.count);
 
   let previousCount = null;
   let previousRank = 0;
 
   // Add rank property to each song
-  songs.forEach((song, index) => {
+  ranked.forEach((song, index) => {
     if (previousCount !== null && song.count === previousCount) {
       song.rank = previousRank;
     } else {

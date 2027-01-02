@@ -29,9 +29,8 @@
  *
  * 副作用禁止: fetch / DOM / fs / process / env / Date.now() の内部呼び出しゼロ。
  *
- * @see SoT 10_domain_candidates.md §4-3
- * @see SoT 04_data_model.md §4-7, §5-2
- * @see SoT 03_admin_server.md §8-6 (既知バグ: displayKey 非対称)
+ * 参照: SoT 10_domain_candidates.md §4-3 / 04_data_model.md §4-7, §5-2 /
+ *       03_admin_server.md §8-6 (既知バグ: displayKey 非対称)
  */
 
 import { normalize, cleanMetadata } from '../shared/text.js';

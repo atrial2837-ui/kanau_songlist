@@ -33,7 +33,6 @@ import { deriveArtists } from './artist-stats.js';
  * @typedef {import('../port/repositories/stream-repository.js').Stream} Stream
  * @typedef {import('../port/repositories/stream-song-repository.js').StreamSong} StreamSong
  * @typedef {import('../port/repositories/song-channel-stats-repository.js').SongChannelStat} SongChannelStat
- * @typedef {import('../shared/date.js').DateIso} DateIso
  */
 
 /**
@@ -58,16 +57,11 @@ import { deriveArtists } from './artist-stats.js';
  * @typedef {object} EnrichedStream
  * @property {number}          index
  * @property {string}          channel
- * @property {string}          dateRaw
  * @property {string}          date
  * @property {string}          title
  * @property {string}          url
  * @property {number}          songCount
  * @property {StreamSongRef[]} songs
- * @property {string}          monthKey
- * @property {number|null}     year
- * @property {number|null}     month
- * @property {number|null}     dayOfWeek
  */
 
 /**
@@ -113,7 +107,7 @@ import { deriveArtists } from './artist-stats.js';
  * @property {EnrichedSong[]}   songs
  * @property {EnrichedStream[]} streams
  * @property {unknown[]}        orphans
- * @property {import('./artist-stats.js').ArtistRecord[]} artists
+ * @property {ReadonlyArray<import('./artist-stats.js').ArtistRecord>} artists
  */
 
 /**
@@ -186,7 +180,7 @@ export function computeAvgPerStream(total, streamCount) {
  *
  * @param {Channel}  channel
  * @param {RawTables} raw
- * @param {DateIso}  today  - 'YYYY-MM-DD' (Clock から注入)
+ * @param {import('../shared/date.js').DateIso}  today  - 'YYYY-MM-DD' (Clock から注入)
  * @returns {ChannelDataset}
  */
 export function buildChannelDataset(channel, raw, today) {
@@ -354,7 +348,7 @@ export function buildChannelDataset(channel, raw, today) {
  * 同一 song_key について count を加算、displayKey / genre は優先ルールで合成。
  *
  * @param {ChannelDataset[]} datasets
- * @param {DateIso}          today     - 'YYYY-MM-DD' (Clock から注入)
+ * @param {import('../shared/date.js').DateIso}          today     - 'YYYY-MM-DD' (Clock から注入)
  * @returns {MergedDataset}
  */
 export function mergeChannelDatasets(datasets, today) {

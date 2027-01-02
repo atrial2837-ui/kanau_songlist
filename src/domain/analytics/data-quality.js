@@ -91,7 +91,9 @@ export function evaluateSyncHealth(params, thresholds = {}) {
   const freshDays = thresholds.freshDays ?? 3;
   const update = parseDateIso(params.updateDate);
   const now = params.now instanceof Date ? params.now : parseDateIso(params.now);
-  const ageDays = update && now ? Math.floor((now - update) / 86400000) : null;
+  const ageDays = update && now
+    ? Math.floor((now.getTime() - update.getTime()) / 86400000)
+    : null;
   const ok = params.elapsedMs < slowMs && (ageDays == null || ageDays <= freshDays);
   return { ok, ageDays };
 }
