@@ -85,7 +85,7 @@ CLOUDFLARE_D1_DATABASE_ID
 
 ## STG環境
 
-`cln_dp_tx` ブランチはSTG用のブランチとして使います。Cloudflare PagesではPreview/Branch deployの対象を `cln_dp_tx` にし、Productionとは別のD1を `DB` binding に設定します。
+`stg` ブランチはSTG用のブランチとして使います。Cloudflare PagesではPreview/Branch deployの対象を `stg` にし、Productionとは別のD1を `DB` binding に設定します。
 
 STG側のCloudflare Pages環境変数:
 
@@ -103,7 +103,7 @@ GITHUB_STATIC_WORKFLOW
 update-static-data.yml
 
 GITHUB_STATIC_REF
-cln_dp_tx
+stg
 
 GITHUB_STATIC_ENV
 staging
@@ -125,7 +125,7 @@ CLOUDFLARE_D1_DATABASE_ID_STG
 
 `CLOUDFLARE_ACCOUNT_ID_STG` はProductionと同じCloudflareアカウントなら省略できます。その場合、workflowは `CLOUDFLARE_ACCOUNT_ID` を使います。
 
-管理画面からSTGの静的データ生成を起動すると、`environment=staging` で `.github/workflows/update-static-data.yml` が実行され、STG D1から `docs/data/*.json` を生成して `cln_dp_tx` へpushします。
+管理画面からSTGの静的データ生成を起動すると、`environment=staging` で `.github/workflows/update-static-data.yml` が実行され、STG D1から `docs/data/*.json` を生成して `stg` へpushします。
 
 ローカルからSTG D1を触る場合は、`CLOUDFLARE_*` ではなく STG 用の D1 ID / API token を環境変数に設定して `node tools/generate_static_data.mjs` を実行します（ローカル管理サーバーは廃止済み）。
 
