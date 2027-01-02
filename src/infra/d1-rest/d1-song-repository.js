@@ -60,7 +60,7 @@ export class D1RestSongRepository {
   async findByNormalizedTitle(normalizedTitle) {
     return /** @type {Song[]} */ (
       await this.client.query(
-        `${SONG_SELECT} WHERE s.normalized_title = ?`,
+        `${SONG_SELECT} WHERE instr(s.normalized_title, ?) > 0`,
         normalizedTitle,
       )
     );

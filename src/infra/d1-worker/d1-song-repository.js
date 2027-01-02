@@ -43,9 +43,9 @@ export class D1SongRepository {
   }
 
   /**
-   * normalized_title で複数件取得。
-   * 根拠: admin:400 `SELECT id FROM songs WHERE normalized_title = ?` を JOIN 付きに拡張。
+   * normalized_title に部分一致する曲を複数件取得。
    * importKeyReferenceCsv の 2 段階マッチング (exact 失敗時) で使用。
+   * ワイルドカード解釈を避けるため LIKE ではなく instr() で部分一致させる。
    *
    * @param {string} normalizedTitle
    * @returns {Promise<Song[]>}
@@ -56,7 +56,7 @@ export class D1SongRepository {
               a.name AS artist
        FROM songs s
        LEFT JOIN artists a ON a.id = s.artist_id
-       WHERE s.normalized_title = ?`,
+       WHERE instr(s.normalized_title, ?) > 0`,
       normalizedTitle,
     );
   }
