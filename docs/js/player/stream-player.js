@@ -714,7 +714,7 @@ const {
   showBulkProposeModal: _svShowBulkProposeModal,
   updateBulkBtn: _svUpdateBulkBtn,
 } = createTimestampModals({
-  getCurrentTime: () => _svPlayer?.getCurrentTime?.() ?? 0,
+  getCurrentTime: () => _svPlayer?.getCurrentTime?.() ?? null,
   getCommunityTs: () => _svCommunityTs,
 });
 

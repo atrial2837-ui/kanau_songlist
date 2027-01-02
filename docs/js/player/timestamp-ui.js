@@ -82,14 +82,14 @@ export function renderSongRow(song, i, ts, currentIdx, communityTs) {
 
 
 /**
- * @param {{ getCurrentTime: () => number, getCommunityTs: () => Record<number, any[]> }} deps
+ * @param {{ getCurrentTime: () => number|null, getCommunityTs: () => Record<number, any[]> }} deps
  */
 export function createTimestampModals({ getCurrentTime, getCommunityTs }) {
 function showProposeModal(stream, songIdx, songTitle) {
   // 既存モーダルがあれば除去
   $('#sv-cts-modal')?.remove();
 
-  const currentTime = getCurrentTime();
+  const currentTime = getCurrentTime() ?? 0;
   const defaultTime = fmtTs(Math.floor(currentTime));
 
   const modal = document.createElement('div');
