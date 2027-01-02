@@ -39,3 +39,4 @@ export * from './gateways/github-actions-gateway.js';
 export * from './gateways/admin-api-gateway.js';
 export * from './gateways/setlist-store.js';
 export * from './gateways/video-availability-gateway.js';
+export * from './gateways/rate-limit-store.js';

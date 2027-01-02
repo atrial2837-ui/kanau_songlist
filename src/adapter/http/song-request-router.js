@@ -13,6 +13,8 @@
 import { Router } from './router.js';
 import { jsonResponse } from './json-presenter.js';
 import { readJsonBody } from './read-json-body.js';
+import { enforcePublicRateLimit } from './rate-limit-guard.js';
+import { PUBLIC_POST_LIMITS } from '../../domain/policy/rate-limit.js';
 import { listSongRequests } from '../../usecase/song-request/list-song-requests.js';
 import { submitSongRequest } from '../../usecase/song-request/submit-song-request.js';
 import { voteSongRequest } from '../../usecase/song-request/vote-song-request.js';
@@ -41,8 +43,10 @@ export function buildSongRequestRouter({ getDeps }) {
   });
 
   router.post(ROOT_RE, async (ctx) => {
-    const body = (await readJsonBody(ctx.request)) || {};
     const deps = getDeps(ctx);
+    const limited = await enforcePublicRateLimit(ctx, deps, PUBLIC_POST_LIMITS.songRequestCreate);
+    if (limited) return limited;
+    const body = (await readJsonBody(ctx.request)) || {};
     const { item, ownerToken } = await submitSongRequest(deps, {
       title: body.title,
       artist: body.artist,
@@ -57,6 +61,8 @@ export function buildSongRequestRouter({ getDeps }) {
     const url = new URL(ctx.request.url);
     const m = VOTE_RE.exec(url.pathname);
     const deps = getDeps(ctx);
+    const limited = await enforcePublicRateLimit(ctx, deps, PUBLIC_POST_LIMITS.songRequestVote);
+    if (limited) return limited;
     const item = await voteSongRequest(deps, { id: Number(m[1]) });
     return jsonResponse({ ok: true, item: toPublic(item) });
   });
@@ -65,6 +71,8 @@ export function buildSongRequestRouter({ getDeps }) {
     const url = new URL(ctx.request.url);
     const m = UNVOTE_RE.exec(url.pathname);
     const deps = getDeps(ctx);
+    const limited = await enforcePublicRateLimit(ctx, deps, PUBLIC_POST_LIMITS.songRequestVote);
+    if (limited) return limited;
     const item = await unvoteSongRequest(deps, { id: Number(m[1]) });
     return jsonResponse({ ok: true, item: toPublic(item) });
   });

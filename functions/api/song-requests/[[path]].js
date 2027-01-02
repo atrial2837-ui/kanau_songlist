@@ -4,8 +4,7 @@
  */
 
 import { buildSongRequestRouter } from '../../../src/adapter/http/song-request-router.js';
-import { D1WorkerClient } from '../../../src/infra/d1-worker/d1-worker-client.js';
-import { D1SongRequestRepository } from '../../../src/infra/d1-worker/d1-song-request-repository.js';
+import { createD1WorkerDeps } from '../../../src/infra/wire/d1-worker-deps.js';
 import { mapErrorToResponse } from '../../../src/adapter/http/error-mapper.js';
 
 const CORS_HEADERS = {
@@ -16,9 +15,7 @@ const CORS_HEADERS = {
 };
 
 const router = buildSongRequestRouter({
-  getDeps: (ctx) => ({
-    songRequests: new D1SongRequestRepository(new D1WorkerClient(ctx.env.DB)),
-  }),
+  getDeps: (ctx) => createD1WorkerDeps(ctx.env),
 });
 
 /**
