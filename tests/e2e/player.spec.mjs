@@ -131,3 +131,27 @@ test('開閉を繰り返してもプレイヤー・iframe がリークしない'
   expect(s.live).toHaveLength(0);
   await expect(page.locator('iframe.fake-yt-iframe')).toHaveCount(0);
 });
+
+test('再生位置に合わせて、いま歌っている曲が目立つ(お試し曲が最後にある枠でも)', async ({ page }) => {
+  // お試しで歌った曲がセトリの最後にまとめてあり、並び順と時刻の順が違う枠を探す
+  const stream = await page.evaluate(async () => {
+    const data = await (await fetch('data/streams.json')).json();
+    return data.channels.new.find((s) => s.url && s.songs.length > 3
+      && s.songs.every((x) => x.t != null)
+      && s.songs.at(-1).t < s.songs[s.songs.length - 3].t);
+  });
+  expect(stream).toBeTruthy();
+  await openViewer(page, stream);
+  await waitForPlayerCount(page, 1);
+
+  const seek = (sec) => page.evaluate((t) => { window.__fakeYT.instances.at(-1)._currentTime = t; }, sec);
+  const current = page.locator('#sv-setlist .sv-song.is-current');
+  await expect(current).toHaveCount(0);
+
+  const byTime = stream.songs.map((s, i) => ({ i, t: s.t })).sort((a, b) => a.t - b.t);
+  for (const song of [byTime[0], byTime.at(-1), { i: stream.songs.length - 1, t: stream.songs.at(-1).t }]) {
+    await seek(song.t + 1);
+    await expect(current).toHaveAttribute('data-idx', String(song.i));
+    await expect(current).toHaveCount(1);
+  }
+});
