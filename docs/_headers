@@ -1,5 +1,11 @@
 /*
   X-Robots-Tag: index, follow
+  # まずは Report-Only で違反を観測する（強制はしない）。
+  # - index.html は inline style / inline script / onload 属性を使うため 'unsafe-inline' が必要
+  # - Chart.js は jsdelivr、プレイヤーは YouTube iframe API、サムネは ytimg / googleusercontent
+  # - 管理画面のシート取得は docs.google.com
+  # 問題が無いことを確認できたら Content-Security-Policy に昇格させる。
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://i.ytimg.com https://*.ytimg.com https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://www.youtube.com https://docs.google.com https://sheets.googleapis.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; media-src 'self' blob: https://*.googlevideo.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 /data/*
   Cache-Control: no-cache
