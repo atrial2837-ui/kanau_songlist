@@ -21,6 +21,14 @@ import {
 import { streamOptionLabel } from './timestamp-marker.js';
 import { adminApi } from './admin-api.js';
 
+/** セトリ保存で時刻がどう動いたかの説明。動いていなければ空文字。 */
+function timestampNote(result) {
+  const notes = [];
+  if (result?.moved) notes.push(`時刻${result.moved}件を曲に合わせて移しました。`);
+  if (result?.detached) notes.push(`消した曲の時刻${result.detached}件を外しました。`);
+  return notes.join('');
+}
+
 /* ─── 歌枠・セトリ編集 ────────────────────────────────────────────────────── */
 
 let _editStreamId = null;
@@ -482,7 +490,7 @@ export function initStreamEdit() {
     $('#setlist-status').textContent = '保存中…';
     try {
       const data = await adminApi(`streams/${_editStreamId}/setlist`, { songsText });
-      $('#setlist-status').textContent = `セトリを保存しました: ${data.count}曲。必要なら静的データ生成を実行してください。`;
+      $('#setlist-status').textContent = `セトリを保存しました: ${data.count}曲。${timestampNote(data.timestamps)}必要なら静的データ生成を実行してください。`;
     } catch (err) {
       $('#setlist-status').textContent = `エラー: ${err.message || err}`;
     }

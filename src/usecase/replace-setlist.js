@@ -3,12 +3,14 @@
  * @description 既存歌枠のセトリを全置換する UseCase。
  * stream_id で歌枠を直接特定し、旧セトリを削除して新セトリを登録する。
  * 歌枠のメタ情報 (title / url / streamed_on) は変更しない。
+ * 登録済みの時刻は曲と一緒に動かす (carryTimestamps)。
  */
 
 import { NotFoundError } from '../domain/error/not-found-error.js';
 import { ValidationError } from '../domain/error/validation-error.js';
 import { splitSongLine } from '../domain/stream/setlist-parser.js';
 import { upsertSong } from './upsert-song.js';
+import { carryTimestamps } from './timestamp/carry-timestamps.js';
 
 /**
  * @typedef {object} ReplaceSetlistInput
@@ -19,7 +21,7 @@ import { upsertSong } from './upsert-song.js';
 /**
  * @param {import('./add-stream.js').AddStreamDeps} deps
  * @param {ReplaceSetlistInput} input
- * @returns {Promise<{ streamId: number, count: number }>}
+ * @returns {Promise<{ streamId: number, count: number, timestamps: { moved: number, detached: number } }>}
  */
 export async function replaceSetlist(deps, input) {
   const stream = await deps.streams.findById(Number(input.streamId));
@@ -84,5 +86,13 @@ export async function replaceSetlist(deps, input) {
     song_count: lines.length,
   });
 
-  return { streamId: stream.id, count: lines.length };
+  const timestamps = await carryTimestamps(deps, {
+    channelCode: channel.code,
+    streamIndex: stream.source_index,
+    oldSongIds: oldRows.map((r) => r.song_id ?? null),
+    newSongIds: newRows.map((r) => r.songId ?? null),
+    now,
+  });
+
+  return { streamId: stream.id, count: lines.length, timestamps };
 }

@@ -91,6 +91,54 @@ export class D1TimestampRepository {
   }
 
   /**
+   * セトリの編集に合わせて、枠の時刻を新しい曲順へ移す。
+   *
+   * 承認済みと承認待ちが対象。曲が消えた時刻は削除せず rejected にして残す
+   * （誤ってセトリから消したときに、元の時刻を調べられるようにするため）。
+   * 途中で失敗して一部だけ動くことがないよう、batch でまとめて実行する。
+   *
+   * @param {string} channelCode
+   * @param {number} streamIndex
+   * @param {Array<number|null>} mapping - 旧 songIndex ごとの新 songIndex。null は曲が消えた
+   * @param {string} reviewedAt - ISO 8601
+   * @returns {Promise<{ moved: number, detached: number }>}
+   */
+  async moveSongIndexes(channelCode, streamIndex, mapping, reviewedAt) {
+    const rows = await this.client.query(
+      `SELECT id, song_index FROM community_timestamps
+       WHERE channel_code = ? AND stream_index = ? AND status IN ('approved', 'pending')`,
+      channelCode,
+      streamIndex,
+    );
+
+    const stmts = [];
+    let moved = 0;
+    let detached = 0;
+    for (const row of rows) {
+      const from = Number(row.song_index);
+      // 旧セトリの曲数を超える時刻は、どの曲のものか分からないので触らない
+      if (from >= mapping.length) continue;
+      const to = mapping[from];
+      if (to === from) continue;
+      if (to == null) {
+        detached += 1;
+        stmts.push(this.client.db.prepare(
+          `UPDATE community_timestamps
+           SET status = 'rejected', reviewed_at = ?, reviewer_note = ?
+           WHERE id = ?`,
+        ).bind(reviewedAt, `セトリ編集で${from + 1}曲目が無くなったため`, row.id));
+      } else {
+        moved += 1;
+        stmts.push(this.client.db.prepare(
+          `UPDATE community_timestamps SET song_index = ? WHERE id = ?`,
+        ).bind(to, row.id));
+      }
+    }
+    if (stmts.length) await this.client.db.batch(stmts);
+    return { moved, detached };
+  }
+
+  /**
    * 投稿一覧を取得する（管理者用）。
    *
    * @param {object} [opts]
