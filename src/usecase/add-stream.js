@@ -10,9 +10,10 @@
  */
 
 import { normalize } from '../domain/shared/text.js';
-import { splitSongLine } from '../domain/stream/setlist-parser.js';
 import { ValidationError } from '../domain/error/validation-error.js';
-import { upsertSong } from './upsert-song.js';
+import { assertSourceIndexAvailable, moveTimestampsToIndex } from './change-source-index.js';
+import { resolveSetlistSongs, writeSetlist } from './resolve-setlist-songs.js';
+import { runAtomically } from './run-atomically.js';
 import { carryTimestamps } from './timestamp/carry-timestamps.js';
 
 /**
@@ -24,6 +25,8 @@ import { carryTimestamps } from './timestamp/carry-timestamps.js';
  * @property {import('../domain/port/repositories/artist-repository.js').ArtistRepository} artists
  * @property {import('../domain/port/repositories/song-channel-stats-repository.js').SongChannelStatsRepository} stats
  * @property {import('../domain/port/clock.js').Clock} clock
+ * @property {any} [timestamps] - 時刻の引き継ぎ先 (D1 のみ)
+ * @property {(work: (tx: any) => Promise<any>) => Promise<any>} [atomically] - 一括実行 (D1 のみ)
  */
 
 /**
@@ -83,19 +86,11 @@ function buildUrlKey(url, channelCode, streamedOn, title) {
  *   2. streamedOn を YYYY-MM-DD 形式で検証 → 不正なら ValidationError
  *   3. songsText を改行分割し空行除去 → 空なら ValidationError
  *   4. urlKey を生成
- *   5. sourceIndex を決定 (入力値 or streams.nextSourceIndex)
- *   6. 既存 stream を findByChannelDateUrlKey で検索
- *      - 既存あり:
- *        a. stream_songs から旧 song_id を取得し stats.decrementBySongIds で減算
- *        b. streamSongs.deleteByStreamId で旧行削除
- *        c. streams.update で song_count / title / url / source_index を更新
- *      - 既存なし: streams.insert で新規挿入
- *   7. 各曲について:
- *        a. splitSongLine で行解析
- *        b. upsertSong UseCase を呼ぶ
- *        c. streamSongs.insertBatch でセトリ行追加
- *        d. stats.upsertIncrement で sing_count +1
- *   8. 既存の上書きなら、登録済みの時刻を曲に合わせて移す
+ *   5. 既存 stream を findByChannelDateUrlKey で検索
+ *   6. sourceIndex を決定 (入力値 → 既存の番号 → streams.nextSourceIndex)
+ *      - 別の歌枠が使っている番号なら ValidationError
+ *   7. 曲を登録し、新しい歌枠なら streams.insert
+ *   8. セトリ・歌唱回数・歌枠情報・時刻を一括で書き換える (runAtomically)
  *   9. { streamId, count } を返す
  *
  * @param {AddStreamDeps} deps
@@ -126,49 +121,33 @@ export async function addStream(deps, input) {
   const title = normalize(input.title ?? '');
   const urlKey = buildUrlKey(url, channel.code, streamedOn, title);
 
-  // 5. sourceIndex 決定
-  const sourceIndex =
-    Number(input.sourceIndex) || (await deps.streams.nextSourceIndex(channel.id));
-
   const now = deps.clock.now().toISOString();
 
-  // 6. 既存 stream 検索
+  // 5. 既存 stream 検索
   const existing = await deps.streams.findByChannelDateUrlKey(channel.id, streamedOn, urlKey);
 
-  let streamId;
-  /** @type {Array<number|null>} 上書き前の曲 ID (時刻の引き継ぎ用) */
-  let previousSongIds = [];
-
-  if (existing) {
-    // 既存あり: 旧 song_id を取得して sing_count をデクリメント
-    const oldRows = await deps.streamSongs.findByStreamId(existing.id);
-    // 枠番号も変わる場合は時刻の紐付け先が別になるため、ここでは動かさない
-    if (existing.source_index === sourceIndex) {
-      previousSongIds = oldRows.map((r) => r.song_id ?? null);
-    }
-    const oldSongIds = oldRows
-      .filter((r) => r.song_id != null)
-      .map((r) => /** @type {number} */ (r.song_id));
-
-    if (oldSongIds.length > 0) {
-      await deps.stats.decrementBySongIds(oldSongIds, channel.id, now);
-    }
-
-    // 旧 stream_songs 削除
-    await deps.streamSongs.deleteByStreamId(existing.id);
-
-    // stream レコード更新
-    await deps.streams.update(existing.id, {
-      source_index: sourceIndex,
-      title,
-      url,
-      song_count: lines.length,
+  // 6. sourceIndex 決定 (指定なしの上書きは、今の番号を保つ)
+  const sourceIndex =
+    Number(input.sourceIndex) ||
+    existing?.source_index ||
+    (await deps.streams.nextSourceIndex(channel.id));
+  if (sourceIndex !== existing?.source_index) {
+    await assertSourceIndexAvailable(deps, {
+      channelId: channel.id, sourceIndex, streamId: existing?.id,
     });
+  }
 
-    streamId = existing.id;
-  } else {
-    // 既存なし: 新規挿入
-    const result = await deps.streams.insert({
+  // 7. 曲の登録を先に済ませる。ここで失敗しても、今のセトリは残る
+  const oldSongIds = existing
+    ? (await deps.streamSongs.findByStreamId(existing.id)).map((r) => r.song_id ?? null)
+    : [];
+  const rows = await resolveSetlistSongs(deps, lines, now);
+
+  // 新しい歌枠は、セトリ行に入れる id が要るので先に作る。
+  // この後で失敗しても、同じ内容で登録し直せば既存の枠として上書きされる。
+  const streamId = existing
+    ? existing.id
+    : (await deps.streams.insert({
       channelId: channel.id,
       sourceIndex,
       streamedOn,
@@ -177,50 +156,30 @@ export async function addStream(deps, input) {
       urlKey,
       songCount: lines.length,
       createdAt: now,
+    })).id;
+
+  // 8. セトリ・歌唱回数・時刻は、全部反映するか、まったく変えないかのどちらかにする
+  await runAtomically(deps, async (tx) => {
+    await writeSetlist(tx, { streamId, channelId: channel.id, oldSongIds, rows, now });
+    if (!existing) return;
+
+    await tx.streams.update(streamId, {
+      source_index: sourceIndex,
+      title,
+      url,
+      song_count: lines.length,
     });
-    streamId = result.id;
-  }
-
-  // 7. 各曲を upsert して stream_songs / stats を更新
-  /** @type {import('../domain/port/repositories/stream-song-repository.js').NewStreamSong[]} */
-  const streamSongRows = [];
-
-  for (let i = 0; i < lines.length; i++) {
-    const parsed = splitSongLine(lines[i]);
-
-    const songResult = await upsertSong(
-      { songs: deps.songs, artists: deps.artists, clock: deps.clock },
-      {
-        title: parsed.title,
-        artist: parsed.artist,
-        displayKey: parsed.displayKey || undefined,
-        genre: parsed.genre || undefined,
-      },
-    );
-
-    streamSongRows.push({
-      streamId,
-      songId: songResult.id,
-      position: i + 1,
-      rawText: parsed.raw,
-      titleSnapshot: parsed.title,
-      artistSnapshot: parsed.artist || null,
-      songKeySnapshot: songResult.songKey,
-      createdAt: now,
+    // 時刻は今の枠番号で探すので、曲順を合わせてから新しい番号へ移す
+    await carryTimestamps(tx, {
+      channelCode: channel.code,
+      streamIndex: existing.source_index,
+      oldSongIds,
+      newSongIds: rows.map((r) => r.songId),
+      now,
     });
-
-    await deps.stats.upsertIncrement(songResult.id, channel.id, now);
-  }
-
-  await deps.streamSongs.insertBatch(streamSongRows);
-
-  // 8. 上書きのときは、登録済みの時刻を曲と一緒に動かす
-  await carryTimestamps(deps, {
-    channelCode: channel.code,
-    streamIndex: sourceIndex,
-    oldSongIds: previousSongIds,
-    newSongIds: streamSongRows.map((r) => r.songId ?? null),
-    now,
+    await moveTimestampsToIndex(tx, {
+      channelCode: channel.code, from: existing.source_index, to: sourceIndex,
+    });
   });
 
   return { streamId, count: lines.length };

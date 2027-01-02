@@ -2,11 +2,14 @@
  * @module usecase/update-stream-info
  * @description 歌枠のメタ情報 (title / url / streamed_on / source_index) を更新する UseCase。
  * セトリ (stream_songs / stats) は変更しない。
+ * 枠番号を変えたときは、番号で結び付いている時刻も一緒に移す。
  */
 
 import { normalize } from '../domain/shared/text.js';
 import { NotFoundError } from '../domain/error/not-found-error.js';
 import { ValidationError } from '../domain/error/validation-error.js';
+import { assertSourceIndexAvailable, moveTimestampsToIndex } from './change-source-index.js';
+import { runAtomically } from './run-atomically.js';
 
 /**
  * @typedef {object} UpdateStreamInfoInput
@@ -40,11 +43,31 @@ export async function updateStreamInfo(deps, input) {
       ? (Number(input.sourceIndex) || null)
       : stream.source_index;
 
-  await deps.streams.updateInfo(stream.id, {
-    title: title || null,
-    url: url || null,
-    streamed_on: streamedOn,
-    source_index: sourceIndex,
+  const indexChanged = sourceIndex !== stream.source_index;
+  if (indexChanged && !sourceIndex) {
+    throw new ValidationError('枠番号は空にできません（登録済みの時刻と結び付かなくなるため）');
+  }
+
+  let channelCode = '';
+  if (indexChanged) {
+    await assertSourceIndexAvailable(deps, {
+      channelId: stream.channel_id, sourceIndex: Number(sourceIndex), streamId: stream.id,
+    });
+    const channel = (await deps.channels.findAll()).find((c) => c.id === stream.channel_id);
+    if (!channel) throw new NotFoundError('channel not found for stream');
+    channelCode = channel.code;
+  }
+
+  await runAtomically(deps, async (tx) => {
+    await tx.streams.updateInfo(stream.id, {
+      title: title || null,
+      url: url || null,
+      streamed_on: streamedOn,
+      source_index: sourceIndex,
+    });
+    if (indexChanged) {
+      await moveTimestampsToIndex(tx, { channelCode, from: stream.source_index, to: sourceIndex });
+    }
   });
 
   return { ok: true, streamId: stream.id };

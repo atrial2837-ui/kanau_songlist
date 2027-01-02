@@ -21,6 +21,7 @@
  */
 
 export { D1WorkerClient } from './d1-worker-client.js';
+export { D1BatchingClient } from './d1-batching-client.js';
 export { D1SongRepository } from './d1-song-repository.js';
 export { D1ArtistRepository } from './d1-artist-repository.js';
 export { D1StreamRepository } from './d1-stream-repository.js';
