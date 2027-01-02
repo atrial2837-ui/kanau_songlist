@@ -69,7 +69,7 @@
  *   - 根拠: admin:239 `SELECT * FROM songs WHERE song_key = ?`
  *   - upsertSong で重複チェックに使用
  * @property {(normalizedTitle: string) => Promise<Song[]>} findByNormalizedTitle
- *   - 根拠: admin:397-401 `SELECT * FROM songs WHERE normalized_title LIKE ?`
+ *   - 根拠: admin:397-401 `SELECT * FROM songs WHERE normalized_title = ?` (完全一致)
  *   - importKeyReferenceCsv の 2 段階マッチング (exact 失敗時)
  * @property {() => Promise<Song[]>} findAll
  *   - 根拠: data.js:225 `Promise.all([..., db.prepare('SELECT ...').all()])`

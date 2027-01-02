@@ -162,14 +162,14 @@ export function runSongRepositoryContract(label, factory) {
     }
   });
 
-  test(`${label}: findByNormalizedTitle - 部分一致で返す`, async () => {
+  test(`${label}: findByNormalizedTitle - 完全一致だけを返す`, async () => {
     const { repo, cleanup } = await factory();
     try {
-      await repo.insert(makeSong({ title: 'テスト曲A', normalizedTitle: 'テスト曲a', songKey: 'テスト曲a__x' }));
-      await repo.insert(makeSong({ title: '別の曲', normalizedTitle: '別の曲', songKey: '別の曲__x' }));
-      const results = await repo.findByNormalizedTitle('テスト曲');
-      assert.equal(results.length, 1);
-      assert.equal(results[0].normalized_title, 'テスト曲a');
+      await repo.insert(makeSong({ title: 'レオ', normalizedTitle: 'レオ', songKey: 'レオ__優里' }));
+      await repo.insert(makeSong({ title: 'カメレオン', normalizedTitle: 'カメレオン', songKey: 'カメレオン__king gnu' }));
+      const results = await repo.findByNormalizedTitle('レオ');
+      assert.deepEqual(results.map((r) => r.normalized_title), ['レオ']);
+      assert.deepEqual(await repo.findByNormalizedTitle('カメ'), []);
     } finally {
       await cleanup?.();
     }

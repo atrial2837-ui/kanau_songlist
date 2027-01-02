@@ -43,9 +43,9 @@ export class D1SongRepository {
   }
 
   /**
-   * normalized_title に部分一致する曲を複数件取得。
+   * normalized_title が完全一致する曲を複数件取得（同名異曲があるため配列）。
    * importKeyReferenceCsv の 2 段階マッチング (exact 失敗時) で使用。
-   * ワイルドカード解釈を避けるため LIKE ではなく instr() で部分一致させる。
+   * 部分一致にすると「レオ」で「カメレオン」を上書きしてしまうため、必ず完全一致で引く。
    *
    * @param {string} normalizedTitle
    * @returns {Promise<Song[]>}
@@ -56,7 +56,7 @@ export class D1SongRepository {
               a.name AS artist
        FROM songs s
        LEFT JOIN artists a ON a.id = s.artist_id
-       WHERE instr(s.normalized_title, ?) > 0`,
+       WHERE s.normalized_title = ?`,
       normalizedTitle,
     );
   }

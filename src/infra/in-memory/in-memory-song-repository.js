@@ -105,7 +105,7 @@ export class InMemorySongRepository {
     const artistMap = await this._buildArtistMap();
     const results = [];
     for (const row of this._store.values()) {
-      if (row.normalized_title.includes(normalizedTitle)) {
+      if (row.normalized_title === normalizedTitle) {
         results.push(this._toSong(row, artistMap));
       }
     }
