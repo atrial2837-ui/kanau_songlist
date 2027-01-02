@@ -190,11 +190,11 @@ https://サイトURL/admin.html
 
 ## SQL管理（D1マイグレーション）
 
-スキーマ変更は `d1/migrations/` に連番のSQLファイルとして追加します（次は `0011_*.sql`）。
+スキーマ変更は `d1/migrations/` に連番のSQLファイルとして追加します（次は `0012_*.sql`）。
 
 ```text
 npm run db:status -- --remote    適用状況を確認
 npm run db:migrate -- --remote   未適用のマイグレーションを適用
 ```
 
-既存の 0001〜0010 は変更・再実行しません。`docs/data` / `docs/song` / `sitemap.xml` は GitHub Actions が生成するため手で編集しません。
+既存の 0001〜0011 は変更・再実行しません。`docs/data` / `docs/song` / `sitemap.xml` は GitHub Actions が生成するため手で編集しません。

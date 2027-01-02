@@ -13,6 +13,7 @@ import { normalize } from '../domain/shared/text.js';
 import { splitSongLine } from '../domain/stream/setlist-parser.js';
 import { ValidationError } from '../domain/error/validation-error.js';
 import { upsertSong } from './upsert-song.js';
+import { carryTimestamps } from './timestamp/carry-timestamps.js';
 
 /**
  * @typedef {object} AddStreamDeps
@@ -94,7 +95,8 @@ function buildUrlKey(url, channelCode, streamedOn, title) {
  *        b. upsertSong UseCase を呼ぶ
  *        c. streamSongs.insertBatch でセトリ行追加
  *        d. stats.upsertIncrement で sing_count +1
- *   8. { streamId, count } を返す
+ *   8. 既存の上書きなら、登録済みの時刻を曲に合わせて移す
+ *   9. { streamId, count } を返す
  *
  * @param {AddStreamDeps} deps
  * @param {AddStreamInput} input
@@ -134,10 +136,16 @@ export async function addStream(deps, input) {
   const existing = await deps.streams.findByChannelDateUrlKey(channel.id, streamedOn, urlKey);
 
   let streamId;
+  /** @type {Array<number|null>} 上書き前の曲 ID (時刻の引き継ぎ用) */
+  let previousSongIds = [];
 
   if (existing) {
     // 既存あり: 旧 song_id を取得して sing_count をデクリメント
     const oldRows = await deps.streamSongs.findByStreamId(existing.id);
+    // 枠番号も変わる場合は時刻の紐付け先が別になるため、ここでは動かさない
+    if (existing.source_index === sourceIndex) {
+      previousSongIds = oldRows.map((r) => r.song_id ?? null);
+    }
     const oldSongIds = oldRows
       .filter((r) => r.song_id != null)
       .map((r) => /** @type {number} */ (r.song_id));
@@ -205,6 +213,15 @@ export async function addStream(deps, input) {
   }
 
   await deps.streamSongs.insertBatch(streamSongRows);
+
+  // 8. 上書きのときは、登録済みの時刻を曲と一緒に動かす
+  await carryTimestamps(deps, {
+    channelCode: channel.code,
+    streamIndex: sourceIndex,
+    oldSongIds: previousSongIds,
+    newSongIds: streamSongRows.map((r) => r.songId ?? null),
+    now,
+  });
 
   return { streamId, count: lines.length };
 }
