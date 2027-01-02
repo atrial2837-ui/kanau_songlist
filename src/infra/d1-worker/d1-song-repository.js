@@ -43,9 +43,9 @@ export class D1SongRepository {
   }
 
   /**
-   * normalized_title で複数件取得。
-   * 根拠: admin:400 `SELECT id FROM songs WHERE normalized_title = ?` を JOIN 付きに拡張。
+   * normalized_title が完全一致する曲を複数件取得（同名異曲があるため配列）。
    * importKeyReferenceCsv の 2 段階マッチング (exact 失敗時) で使用。
+   * 部分一致にすると「レオ」で「カメレオン」を上書きしてしまうため、必ず完全一致で引く。
    *
    * @param {string} normalizedTitle
    * @returns {Promise<Song[]>}
