@@ -294,10 +294,17 @@ export function inferAllTags(song) {
   const compoundTags = inferCompositeTags(allTags);
   allTags.push(...compoundTags);
   const tags = Array.from(new Set(allTags.filter(Boolean)));
-  tags.statsTags = statsTags;
-  tags.genreTags = genreTags;
-  tags.seasonTags = seasonTags;
-  tags.moodTags = moodTags;
-  tags.compoundTags = compoundTags;
-  return tags;
+  const tagged = /** @type {string[] & {
+   *   statsTags?: string[],
+   *   genreTags?: string[],
+   *   seasonTags?: string[],
+   *   moodTags?: string[],
+   *   compoundTags?: string[],
+   * }} */ (tags);
+  tagged.statsTags = statsTags;
+  tagged.genreTags = genreTags;
+  tagged.seasonTags = seasonTags;
+  tagged.moodTags = moodTags;
+  tagged.compoundTags = compoundTags;
+  return tagged;
 }

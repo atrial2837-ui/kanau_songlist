@@ -103,7 +103,10 @@ export function monthKey(date) {
 export function daysSince(date, today) {
   if (!date) return null;
 
-  /** @param {Date | DateIso | string} v */
+  /**
+   * @param {Date | DateIso | string} v
+   * @returns {Date | null}
+   */
   const toMidnight = (v) => {
     if (v instanceof Date) {
       const copy = new Date(v.getTime());
@@ -122,7 +125,7 @@ export function daysSince(date, today) {
   const t = toMidnight(today);
   if (!t) return null;
 
-  return Math.floor((t - d) / 86400000);
+  return Math.floor((t.getTime() - d.getTime()) / 86400000);
 }
 
 // ─── dayOfWeek ────────────────────────────────────────────────────────────────
